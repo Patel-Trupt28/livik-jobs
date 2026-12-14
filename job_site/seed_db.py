@@ -21,7 +21,7 @@ def seed():
     admin_user.email = 'admin@livikjobs.com'
     admin_user.is_staff = True
     admin_user.is_superuser = True
-    admin_user.set_password('Admin@123')
+    admin_user.set_password('12345')
     admin_user.save()
     
     Employee.objects.get_or_create(username=admin_user, defaults={'first_name': 'Admin', 'last_name': 'Livik', 'is_employee': True})
@@ -29,7 +29,7 @@ def seed():
     EmployeeProfile.objects.get_or_create(user=admin_user, defaults={'full_name': 'Site Administrator', 'email': 'admin@livikjobs.com'})
     EmployerProfile.objects.get_or_create(user=admin_user, defaults={'full_name': 'Livik Administration', 'email': 'admin@livikjobs.com'})
     UserSettings.objects.get_or_create(user=admin_user)
-    print("  [+] Admin superuser created/updated: admin / Admin@123")
+    print("  [+] Admin superuser created/updated: admin / 12345")
 
     # 2. Candidate: Trupt Patel
     trupt_user, created = User.objects.get_or_create(username='trupt', defaults={'email': 'pateltrupt30@gmail.com'})
