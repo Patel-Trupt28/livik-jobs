@@ -519,39 +519,26 @@ var JobBoard = function(){
 	
 	// handleDarkTheme
 	var handleDarkTheme = function (){
-		
-		/* Light-Dark Theme Version Button Setting For JobBoard */
-		/* Theme Version */	
-		var version =  getUrlParams('version');
-		
-		if(version === undefined)
-		{
-			var version = getCookie('version');
+		var version = getUrlParams('version');
+		if(version === undefined || !version){
+			try { version = localStorage.getItem('layout') || undefined; } catch(e) {}
 		}
-		
-		
+		if(version === undefined || !version){
+			version = getCookie('version');
+		}
+		if(version === undefined || !version){
+			if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){
+				version = 'dark';
+			}
+		}
 		if(version == 'dark'){
 			jQuery('.layout-btn').addClass('active');
-			jQuery('.layout-btn input').attr('checked', 'checked');
-			jQuery('body').addClass('layout-dark');
+			jQuery('.layout-btn input').prop('checked', true);
+			jQuery('html, body').addClass('layout-dark').removeClass('layout-light');
 		}else{
 			jQuery('.layout-btn').removeClass('active');
-			jQuery('body').removeClass('layout-dark');
-			jQuery('.layout-btn input').removeAttr('checked', 'checked');
-		}
-		
-		/* Theme Layout button */
-		if(jQuery('.layout-btn').length && window.CinemaTheme){
-			// Delegated to unified CinemaTheme engine
-		} else if(false){
-			jQuery('.light-theme').on('click', function(){
-				jQuery('.layout-btn').removeClass('active');
-				jQuery('.layout-btn input').removeAttr('checked', 'checked');
-			});
-			jQuery('.dark-theme').on('click', function(){
-				jQuery('.layout-btn').addClass('active');
-				jQuery('.layout-btn input').attr('checked', 'checked');
-			});
+			jQuery('html, body').removeClass('layout-dark').addClass('layout-light');
+			jQuery('.layout-btn input').prop('checked', false);
 		}
 	}
 	

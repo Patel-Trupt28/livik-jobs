@@ -7,13 +7,21 @@
    1. GLOBAL RESET & BOX-SIZING GUARDS (Eliminate all horizontal overflow)
    -------------------------------------------------------------------------- */
 html, body {
-  max-width: 100vw !important;
-  overflow-x: hidden !important;
+  max-width: 100% !important;
+  overflow-x: clip !important;
   width: 100% !important;
   margin: 0;
   padding: 0;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+}
+
+.page-wraper,
+.page-content,
+.content-block,
+.section-full {
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 *, *::before, *::after {
@@ -41,16 +49,12 @@ img, svg, video, canvas, iframe {
   }
 }
 
-/* Accessible minimum touch target (44x44px) */
+/* Accessible minimum touch target on primary buttons (without breaking small badges/buttons) */
 .site-button,
-.btn,
 .navbar-toggler,
 .cinema-dock-btn,
-.layout-btn,
-.dropdown-item,
-.page-link,
-.nav-link {
-  min-height: 40px;
+.page-link {
+  min-height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -306,18 +310,51 @@ img, svg, video, canvas, iframe {
   }
 }
 
-/* Ultra-compact screens (≤ 375px) */
+/* Ultra-compact screens (<= 375px) */
 @media (max-width: 375.98px) {
   .site-header .logo-header img {
-    max-width: 95px !important;
+    max-width: 108px !important;
   }
-  .site-header .extra-nav .site-button span.btn-text,
-  .site-header .extra-nav .site-button .fa-chevron-down {
-    display: none;
+  .site-header .extra-nav .site-button.site-login-btn {
+    padding: 0 10px !important;
+    font-size: 12px !important;
   }
-  .site-header .extra-nav .site-button {
-    padding: 6px 8px !important;
-  }
+}
+
+/* Mobile drawer search input */
+.mobile-drawer-search {
+  padding: 0 0 14px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(23, 23, 23, 0.08);
+}
+
+html.layout-dark .mobile-drawer-search,
+body.layout-dark .mobile-drawer-search {
+  border-bottom-color: rgba(237, 237, 237, 0.08);
+}
+
+.mobile-drawer-search form {
+  display: flex;
+  gap: 8px;
+}
+
+.mobile-drawer-search input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(23, 23, 23, 0.14);
+  background: #f4f4f5;
+  color: #171717;
+  font-size: 14px;
+}
+
+html.layout-dark .mobile-drawer-search input,
+body.layout-dark .mobile-drawer-search input {
+  background: #19191b;
+  border-color: rgba(237, 237, 237, 0.14);
+  color: #ededed;
 }
 
 /* --------------------------------------------------------------------------
@@ -977,10 +1014,84 @@ body.mobile-menu-active .body-overlay-1 {
 }
 
 /* --------------------------------------------------------------------------
-   13. FOOTER & SAFE AREAS
+   13. GENERAL PAGES, PAGINATION, CHATBOT & FOOTER SAFE AREAS
    -------------------------------------------------------------------------- */
+.pagination,
+ul.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.browse-job .job-bx-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 767.98px) {
+  .dez-bnr-inr {
+    height: auto !important;
+    min-height: 180px !important;
+    padding: 36px 0 !important;
+  }
+
+  .dez-bnr-inr-entry h1 {
+    font-size: clamp(26px, 6vw, 36px) !important;
+  }
+
+  .content-inner,
+  .content-inner-2 {
+    padding-top: 44px !important;
+    padding-bottom: 44px !important;
+  }
+
+  .cinema-bento-section {
+    padding: 48px 0 !important;
+  }
+
+  .cinema-bento-card {
+    padding: 20px !important;
+  }
+
+  .cinema-section-heading {
+    font-size: clamp(24px, 5vw, 34px) !important;
+  }
+
+  .site-footer .footer-top .row > div {
+    margin-bottom: 24px;
+  }
+
+  .site-footer .list-2 {
+    column-count: 2;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .chatbot-widget {
+    right: 12px !important;
+    bottom: max(16px, env(safe-area-inset-bottom)) !important;
+  }
+
+  .chatbot-panel {
+    width: min(calc(100vw - 24px), 340px) !important;
+    max-height: 70dvh;
+  }
+
+  .site-footer .list-2 {
+    column-count: 1;
+  }
+
+  .cinema-floating-badge {
+    display: none !important;
+  }
+}
+
 .site-footer {
-  padding-bottom: max(60px, calc(40px + env(safe-area-inset-bottom)));
+  padding-bottom: max(76px, calc(56px + env(safe-area-inset-bottom)));
 }
 
 .footer {

@@ -10,7 +10,12 @@
 			var t = s || (m ? m[1] : null);
 			if (t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
 				document.documentElement.classList.add('layout-dark');
+				document.documentElement.classList.remove('layout-light');
 				document.documentElement.setAttribute('data-theme', 'dark');
+			} else {
+				document.documentElement.classList.remove('layout-dark');
+				document.documentElement.classList.add('layout-light');
+				document.documentElement.setAttribute('data-theme', 'light');
 			}
 		})();
 	</script>
@@ -51,12 +56,14 @@
 	<link rel="stylesheet" type="text/css" href="{% static 'css/style1.css' %}">
 	<link rel="stylesheet" type="text/css" href="{% static 'css/cinema-ui.css' %}">
 	<link rel="stylesheet" type="text/css" href="{% static 'css/responsive-fix.css' %}">
+	<link rel="stylesheet" type="text/css" href="{% static 'css/navbar-unslop.css' %}">
+	<link rel="stylesheet" type="text/css" href="{% static 'css/theme-modes.css' %}">
 
 
 	<!-- Google Fonts -->
 	<link rel="preconnect" href="https://fonts.googleapis.com/">
 	<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Lato:wght@100;300;400;700;900&amp;family=Montserrat:wght@100;200;300;400;500;600;700;800;900&amp;family=Roboto:wght@100;300;400;500;700;900&amp;family=Rubik:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Lato:wght@100;300;400;700;900&amp;family=Montserrat:wght@100;200;300;400;500;600;700;800;900&amp;family=Roboto:wght@100;300;400;500;700;900&amp;family=Rubik:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
 
 
 </head>
@@ -67,15 +74,14 @@
     <header class="site-header mo-left header fullwidth">
 		<!-- Main Header -->
         <div class="sticky-header main-bar-wraper navbar-expand-lg">
-            <div class="main-bar clearfix">
-                <div class="container clearfix">
-					<!-- Website Logo-->
-                    <div class="logo-header mostion logo-dark">
-						<a href="/employer/"><img src="{% static 'images/LOGO.jpg' %}" alt=""></a>
+            <div class="main-bar">
+                <div class="container">
+					<!-- Website Brand -->
+                    <div class="logo-header">
+						<a href="/employer/" class="site-brand-logo" aria-label="LIVIK JOBS Employer Home">
+							<img src="{% static 'images/LOGO.jpg' %}" alt="LIVIK jobs">
+						</a>
 					</div>
-                    <div class="logo-header mostion logo-white">
-						<a href="/employer/"><img src="{% static 'images/LOGO.jpg' %}" alt=""></a>
-                    </div>
 
 					<!-- Nav Toggle Button -->
                     <button class="navbar-toggler collapsed navicon justify-content-end" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,42 +89,78 @@
 						<span></span>
 						<span></span>
 					</button>
+
                     <!-- Extra Nav -->
                     <div class="extra-nav">
                         <div class="extra-cell">
-							<a href="javascript:void(0);" class="layout-btn">
-								<input type="checkbox">
-								<span class="mode-label"></span>
+							<a class="nav-search-link d-none d-lg-inline-flex" href="/employer/emp_search/" aria-label="Search">
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<circle cx="11" cy="11" r="8"></circle>
+									<path d="m21 21-4.3-4.3"></path>
+								</svg>
 							</a>
+							<label class="layout-btn site-theme-toggle" title="Toggle theme" aria-label="Toggle color theme">
+								<input type="checkbox">
+								<span class="site-theme-thumb" aria-hidden="true"></span>
+								<span class="site-theme-track" aria-hidden="true">
+									<span class="site-theme-icon site-theme-icon-sun">
+										<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+											<circle cx="12" cy="12" r="4"></circle>
+											<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+										</svg>
+									</span>
+									<span class="site-theme-icon site-theme-icon-moon">
+										<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+											<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+										</svg>
+									</span>
+								</span>
+							</label>
 							<div class="dropdown">
-							<a href="" class="site-button" ><i class="fa fa-user"></i> LOGIN <i class="fa fa-chevron-down"></i></a>
+								<a href="/account/emp_login/" class="site-button site-login-btn">
+									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+										<circle cx="12" cy="7" r="4"></circle>
+									</svg>
+									<span>{% if user.is_authenticated %}{{ user.username }}{% else %}Login{% endif %}</span>
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="m6 9 6 6 6-6"></path>
+									</svg>
+								</a>
 								<ul class="sub-menu dropdown-menu">
-										{% if user.is_authenticated %}
-											<li><a href="#">Hello {{user.username}}</a></li>
-											<li><a href="/dashboard2/emp_index/">Dashboard</a></li>
-											<li><a href="/logout/">Logout</a></li>
-										{% else %}
-											<li><a href="/account/login/">Employee</a></li>
-											<li><a href="/account/emp_login/">Employer</a></li>
-										{% endif %}
+									{% if user.is_authenticated %}
+										<li><a href="/dashboard2/emp_index/">Dashboard</a></li>
+										<li><a href="/logout/">Logout</a></li>
+									{% else %}
+										<li><a href="/account/login/">Employee login</a></li>
+										<li><a href="/account/emp_login/">Employer login</a></li>
+									{% endif %}
 								</ul>
 							</div>
 						</div>
                     </div>
+
                     <!-- Main Nav -->
                     <div class="header-nav navbar-collapse collapse justify-content-start" id="navbarNavDropdown">
-						<div class="logo-header logo-dark">
-							<a href="/employer/"><img src="{% static 'images/LOGO.jpg' %}" alt=""></a>
+						<div class="logo-header">
+							<a href="/employer/" class="site-brand-logo" aria-label="LIVIK JOBS Employer Home">
+								<img src="{% static 'images/LOGO.jpg' %}" alt="LIVIK jobs">
+							</a>
 						</div>
-						<div class="logo-header logo-white">
-							<a href="/employer/"><img src="{% static 'images/LOGO.jpg' %}" alt=""></a>
-                        </div>
+						<div class="mobile-drawer-search d-lg-none">
+							<form action="/employer/emp_search/" method="get">
+								<input type="search" name="q" placeholder="Search jobs, candidates" aria-label="Search jobs">
+							</form>
+						</div>
 						<ul class="nav navbar-nav">
 							<li>
 								<a href="/employer/emp/">Home</a>
 							</li>
 							<li>
-								<a href="javascript:void(0);">Blogs <i class="fa fa-chevron-down"></i></a>
+								<a href="javascript:void(0);">
+									<span>Blogs</span>
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+								</a>
 								<ul class="sub-menu">
 									<li><a href="/employer/emp_blog_classic/" class="dez-page">Classic</a></li>
 								</ul>
@@ -127,16 +169,11 @@
 								<a href="/employer/emp_about_us/" class="dez-page">About Us</a>
 							</li>
 							<li>
-								<a href="/employer/emp_browse_job_list/" >browse job</a>
+								<a href="/employer/emp_browse_job_list/">Browse Jobs</a>
 							</li>
-						<li>
-							<a href="/employer/emp_companies/" class="dez-page">companies</a>
-						</li>
-						<li class="nav-search-item d-none d-lg-flex">
-							<a class="nav-search-link" href="/employer/emp_search/" aria-label="Search">
-								<i class="fa fa-search"></i>
-							</a>
-						</li>
+							<li>
+								<a href="/employer/emp_companies/" class="dez-page">Companies</a>
+							</li>
 						</ul>
                     </div>
                 </div>
@@ -434,22 +471,6 @@
 		});
 	})();
 </script>
-
-<!-- CINEMA FLOATING COMMAND DOCK (EMPLOYER) -->
-<div class="cinema-floating-dock" id="cinemaQuickDockEmp">
-	<a href="/employer/" class="cinema-dock-btn" title="Employer Home"><i class="fa fa-home"></i> <span class="dock-text">Home</span></a>
-	<a href="/dashboard2/emp_post_job/" class="cinema-dock-btn primary" title="Post Job"><i class="fa fa-plus-circle"></i> <span class="dock-text">Post Job</span></a>
-	<a href="/employer/emp_browse_job_list/" class="cinema-dock-btn hide-on-mobile" title="Browse Candidates"><i class="fa fa-users"></i> <span class="dock-text">Candidates</span></a>
-	<div class="cinema-dock-divider"></div>
-	<a href="/" class="cinema-dock-btn hide-on-mobile" title="Candidate Portal"><i class="fa fa-briefcase"></i> <span class="dock-text">Candidate Portal</span></a>
-	{% if user.is_authenticated %}
-	<a href="/dashboard2/emp_index/" class="cinema-dock-btn" title="Dashboard"><i class="fa fa-tachometer-alt"></i> <span class="dock-text">Dashboard</span></a>
-	{% else %}
-	<a href="/account/emp_login/" class="cinema-dock-btn" title="Login"><i class="fa fa-sign-in-alt"></i> <span class="dock-text">Login</span></a>
-	{% endif %}
-	<button type="button" class="cinema-dock-btn" id="dockThemeBtn" title="Toggle Dark Mode" aria-label="Toggle Theme"><i class="fa fa-moon" id="dockThemeIcon"></i></button>
-	<button type="button" class="cinema-dock-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'});" title="Return to Top" aria-label="Scroll to top"><i class="fa fa-arrow-up"></i></button>
-</div>
 
 <!-- CINEMA ANIMEJS & 3D ENGINE -->
 <script src="{% static 'js/anime.min.js' %}"></script>

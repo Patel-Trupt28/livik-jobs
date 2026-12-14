@@ -432,11 +432,11 @@
 			<div class="cinema-cyber-grid"></div>
 			<canvas class="cinema-particle-canvas"></canvas>
 
-			<!-- 3D Zero-G Floating Candidate Badges -->
+			<!-- Floating Candidate Badges -->
 			<div class="d-none d-xl-block">
 				<div class="cinema-floating-badge cinema-3d-card" data-cinema-float data-cinema-tilt style="top: 18%; left: 4%;">
-					<div class="cinema-badge-icon purple" data-cinema-depth="20">
-						<i class="fas fa-code"></i>
+					<div class="cinema-badge-icon" data-cinema-depth="20">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
 					</div>
 					<div data-cinema-depth="15">
 						<h6>Staff Full-Stack Eng</h6>
@@ -445,8 +445,8 @@
 				</div>
 
 				<div class="cinema-floating-badge cinema-3d-card" data-cinema-float data-cinema-tilt data-cinema-float-dist="12" style="top: 22%; right: 4%;">
-					<div class="cinema-badge-icon blue" data-cinema-depth="20">
-						<i class="fas fa-brain"></i>
+					<div class="cinema-badge-icon" data-cinema-depth="20">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>
 					</div>
 					<div data-cinema-depth="15">
 						<h6>Principal AI Scientist</h6>
@@ -455,8 +455,8 @@
 				</div>
 
 				<div class="cinema-floating-badge cinema-3d-card" data-cinema-float data-cinema-tilt data-cinema-float-dist="8" style="bottom: 12%; right: 6%;">
-					<div class="cinema-badge-icon gold" data-cinema-depth="20">
-						<i class="fas fa-crown"></i>
+					<div class="cinema-badge-icon" data-cinema-depth="20">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
 					</div>
 					<div data-cinema-depth="15">
 						<h6>VP of Engineering</h6>
@@ -468,8 +468,8 @@
 			<div class="container position-relative" style="z-index: 5;">
 				<div class="row justify-content-center text-center">
 					<div class="col-lg-10">
-						<div class="cinema-hero-badge-pill" data-cinema-float data-cinema-float-dist="4">
-							<span class="cinema-radar-pulse"></span> Elite Enterprise Talent Acquisition
+						<div class="cinema-hero-badge-pill">
+							Enterprise Talent Acquisition
 						</div>
 						<h1 class="cinema-hero-title">
 							Hire The Top 1% Engineers & <br>
@@ -486,17 +486,19 @@
 								<div class="col-lg-7 col-md-12" data-cinema-depth="15">
 									<form method="GET" action="/employer/emp_browse_job_list/">
 										<div class="cinema-input-box">
-											<i class="fa fa-users"></i>
+											<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="me-2 flex-shrink-0" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
 											<input type="text" name="q" placeholder="Search candidate skills (e.g. Django, React, AI, DevOps)...">
 										</div>
 									</form>
 								</div>
-								<div class="col-lg-5 col-md-12 d-flex gap-2" data-cinema-depth="25">
-									<a href="/dashboard2/emp_post_job/" class="site-button btn-block cinema-shimmer" data-cinema-magnetic style="width: 100%; height: 50px; font-weight: 700; border-radius: 14px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); display: flex; align-items: center; justify-content: center; text-decoration: none;">
-										<i class="fas fa-plus-circle me-2"></i> Post a Job in 60s
+								<div class="col-lg-5 col-md-12 d-flex flex-wrap flex-sm-nowrap gap-2" data-cinema-depth="25">
+									<a href="/dashboard2/emp_post_job/" class="site-button btn-block" style="width: 100%; height: 50px; font-weight: 600; border-radius: 10px; background: #1d4ed8; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;">
+										<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+										<span>Post a Job</span>
 									</a>
-									<a href="/employer/emp_browse_job_list/" class="site-button" data-cinema-magnetic style="height: 50px; font-weight: 600; border-radius: 14px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; display: flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap;">
-										<i class="fas fa-search me-2"></i> Search
+									<a href="/employer/emp_browse_job_list/" class="site-button" style="height: 50px; font-weight: 500; border-radius: 10px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; white-space: nowrap;">
+										<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+										<span>Search</span>
 									</a>
 								</div>
 							</div>
@@ -556,11 +558,12 @@
 			<div class="container">
 				<div class="text-center mb-5">
 					<span class="cinema-section-eyebrow">
-						<i class="fas fa-network-wired"></i> Employer Command Architecture
+						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+						<span>Employer Workflow</span>
 					</span>
-					<h2 class="cinema-section-heading">High-Velocity Hiring Platform</h2>
+					<h2 class="cinema-section-heading">Built for Hiring Teams</h2>
 					<p class="text-muted" style="max-width: 600px; margin: 0 auto; font-size: 16px;">
-						Turn your recruitment pipeline into a predictive hiring machine with automated candidate ranking, integrated interview schedulers, and global compliance.
+						Structured applicant triage, interview scheduling, and offer tracking in one employer workspace.
 					</p>
 				</div>
 
@@ -568,12 +571,10 @@
 					<!-- Bento Item 1: Automated Pipeline -->
 					<div class="cinema-bento-card bento-span-8 cinema-3d-card" data-cinema-tilt-3d>
 						<div class="d-flex justify-content-between align-items-center mb-3" data-cinema-depth="15">
-							<div class="bento-icon-glow" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">
-								<i class="fas fa-filter"></i>
+							<div class="bento-icon-clean">
+								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
 							</div>
-							<span class="bento-tag" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6;">
-								<span class="cinema-radar-pulse me-1"></span> Automated Funnel
-							</span>
+							<span class="bento-tag bento-tag-clean">Applicant Pipeline</span>
 						</div>
 						<h3 class="fw-bold mb-2" data-cinema-depth="20">Smart Applicant Triage & Ranking</h3>
 						<p class="text-muted mb-4" data-cinema-depth="10">
@@ -601,25 +602,26 @@
 						</div>
 					</div>
 
-					<!-- Bento Item 2: Post Job in 60s -->
-					<div class="cinema-bento-card bento-span-4 cinema-3d-card cinema-shimmer" data-cinema-tilt-3d style="background: linear-gradient(135deg, rgba(67, 97, 238, 0.08) 0%, rgba(121, 40, 202, 0.05) 100%);">
-						<div class="bento-icon-glow" style="background: rgba(67, 97, 238, 0.2); color: #4361ee;" data-cinema-depth="20">
-							<i class="fas fa-magic"></i>
+					<!-- Bento Item 2: Post Job -->
+					<div class="cinema-bento-card bento-span-4 cinema-3d-card" data-cinema-tilt-3d>
+						<div class="bento-icon-clean mb-3" data-cinema-depth="20">
+							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
 						</div>
-						<span class="bento-tag" style="background: rgba(67, 97, 238, 0.2); color: #4361ee;" data-cinema-depth="10">Express Job Posting</span>
+						<span class="bento-tag bento-tag-clean" data-cinema-depth="10">Job Publishing</span>
 						<h4 class="fw-bold mb-2" data-cinema-depth="25">Launch in 60 Seconds</h4>
 						<p class="text-muted mb-3" data-cinema-depth="15">
 							Create beautiful, high-converting job posts with smart suggestions for salary bands and requirements.
 						</p>
-						<a href="/dashboard2/emp_post_job/" class="btn btn-sm btn-primary w-100 rounded-pill py-2" data-cinema-depth="30">
-							Create Role Now <i class="fas fa-arrow-right ms-1"></i>
+						<a href="/dashboard2/emp_post_job/" class="btn btn-sm btn-primary w-100 rounded-pill py-2 d-inline-flex align-items-center justify-content-center gap-1" data-cinema-depth="30">
+							<span>Create Role Now</span>
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
 						</a>
 					</div>
 
 					<!-- Bento Item 3: Global Payroll -->
 					<div class="cinema-bento-card bento-span-4 cinema-3d-card" data-cinema-tilt-3d>
-						<div class="bento-icon-glow" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;" data-cinema-depth="20">
-							<i class="fas fa-file-contract"></i>
+						<div class="bento-icon-clean mb-3" data-cinema-depth="20">
+							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
 						</div>
 						<h4 class="fw-bold mb-2" data-cinema-depth="20">Global Contracts & Tax</h4>
 						<p class="text-muted" data-cinema-depth="10">
@@ -629,8 +631,8 @@
 
 					<!-- Bento Item 4: Instant Schedulers -->
 					<div class="cinema-bento-card bento-span-4 cinema-3d-card" data-cinema-tilt-3d>
-						<div class="bento-icon-glow" style="background: rgba(139, 92, 246, 0.15); color: #8b5cf6;" data-cinema-depth="20">
-							<i class="fas fa-calendar-check"></i>
+						<div class="bento-icon-clean mb-3" data-cinema-depth="20">
+							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
 						</div>
 						<h4 class="fw-bold mb-2" data-cinema-depth="20">Integrated Calendar Sync</h4>
 						<p class="text-muted" data-cinema-depth="10">
@@ -640,8 +642,8 @@
 
 					<!-- Bento Item 5: High Retention -->
 					<div class="cinema-bento-card bento-span-4 cinema-3d-card" data-cinema-tilt-3d>
-						<div class="bento-icon-glow" style="background: rgba(236, 72, 153, 0.15); color: #ec4899;" data-cinema-depth="20">
-							<i class="fas fa-award"></i>
+						<div class="bento-icon-clean mb-3" data-cinema-depth="20">
+							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
 						</div>
 						<h4 class="fw-bold mb-2" data-cinema-depth="20">99.2% Retention Guarantee</h4>
 						<p class="text-muted" data-cinema-depth="10">
@@ -1175,8 +1177,8 @@
 					<h2 class="m-b5">Community Snapshot</h2>
 					<h5 class="fw4">Live stats, new profiles, and recent feedback</h5>
 					<div class="snapshot-meta">
-						<span><i class="fa fa-bolt"></i> Updated in real time</span>
-						<span><i class="fa fa-shield-alt"></i> Verified profiles</span>
+						<span class="d-inline-flex align-items-center gap-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Updated in real time</span>
+						<span class="d-inline-flex align-items-center gap-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg> Verified profiles</span>
 						<span><i class="fa fa-star"></i> Trusted by teams</span>
 					</div>
 				</div>

@@ -1,0 +1,579 @@
+/* ==========================================================================
+   LIVIK JOBS - UNSLOP PUBLIC NAVBAR (site1 & site2)
+   Solves logo collision, toggle geometry, baseline/vertical alignment,
+   4px spacing rhythm, sentence-case typography, and light/dark hairlines.
+   unslop methodology by Damir Sokolovsky (@heydamir), CC BY 4.0.
+   ========================================================================== */
+
+:root {
+  --nav-bg: #ffffff;
+  --nav-surface: #ffffff;
+  --nav-raised: #f4f4f5;
+  --nav-border: rgba(23, 23, 23, 0.08);
+  --nav-border-strong: rgba(23, 23, 23, 0.14);
+  --nav-text: #171717;
+  --nav-text-secondary: #525252;
+  --nav-text-muted: #737373;
+  --nav-accent: #1d4ed8;
+  --nav-accent-hover: #1e40af;
+  --nav-accent-soft: rgba(29, 78, 216, 0.08);
+  --nav-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+  --nav-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-font: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+html.layout-dark,
+body.layout-dark,
+body.dark-layout {
+  --nav-bg: #0f0f10;
+  --nav-surface: #19191b;
+  --nav-raised: #232325;
+  --nav-border: rgba(237, 237, 237, 0.08);
+  --nav-border-strong: rgba(237, 237, 237, 0.14);
+  --nav-text: #ededed;
+  --nav-text-secondary: #a1a1a6;
+  --nav-text-muted: #85858b;
+  --nav-accent: #2563eb;
+  --nav-accent-hover: #1d4ed8;
+  --nav-accent-soft: rgba(237, 237, 237, 0.08);
+  --nav-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   Header Bar & Container (64px height, aligned flex row)
+   -------------------------------------------------------------------------- */
+.site-header,
+.site-header.fullwidth {
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  width: 100%;
+  font-family: var(--nav-font);
+}
+
+.site-header .sticky-header,
+.site-header .main-bar-wraper {
+  background: transparent;
+}
+
+.site-header .main-bar,
+.site-header.fullwidth .is-fixed .main-bar,
+html.layout-dark .site-header .main-bar,
+body.layout-dark .site-header .main-bar,
+html.layout-dark .site-header.fullwidth .is-fixed .main-bar,
+body.layout-dark .site-header.fullwidth .is-fixed .main-bar {
+  height: 64px !important;
+  min-height: 64px !important;
+  padding: 0 !important;
+  background-color: var(--nav-bg) !important;
+  border-bottom: 1px solid var(--nav-border) !important;
+  box-shadow: none !important;
+}
+
+.site-header .main-bar .container,
+.site-header .main-bar .container.clearfix {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 24px !important;
+  height: 64px !important;
+  max-width: 1280px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 0 24px !important;
+  flex-wrap: nowrap !important;
+}
+
+.site-header .main-bar .container::before,
+.site-header .main-bar .container::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   Brand Wordmark + Flat Glyph (no overflow, no white-box collision)
+   -------------------------------------------------------------------------- */
+.site-header .logo-header {
+  order: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  height: 64px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  float: none !important;
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.site-header .logo-header > a.site-brand-logo {
+  display: inline-flex !important;
+  align-items: center !important;
+  text-decoration: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 0 !important;
+}
+
+.site-header .logo-header img {
+  height: 36px !important;
+  max-height: 36px !important;
+  width: auto !important;
+  max-width: 164px !important;
+  object-fit: contain !important;
+  display: block !important;
+  border-radius: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   Desktop Navigation Links (uniform 36px height, sentence case, aligned)
+   -------------------------------------------------------------------------- */
+@media (min-width: 992px) {
+  .site-header .header-nav {
+    order: 1 !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    height: 64px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    min-width: 0;
+  }
+
+  .site-header .header-nav .logo-header {
+    display: none !important;
+  }
+
+  .site-header .header-nav .nav.navbar-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 4px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    float: none !important;
+    list-style: none !important;
+  }
+
+  .site-header .header-nav .nav.navbar-nav > li {
+    float: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    text-transform: none !important;
+  }
+
+  .site-header .header-nav .nav.navbar-nav > li > a,
+  .site-header.fullwidth .header-nav .nav.navbar-nav > li > a,
+  .site-header.fullwidth .is-fixed .header-nav .nav.navbar-nav > li > a,
+  html.layout-dark .site-header .header-nav .nav.navbar-nav > li > a,
+  body.layout-dark .site-header .header-nav .nav.navbar-nav > li > a {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 12px !important;
+    border-radius: 8px !important;
+    font-family: var(--nav-font) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    color: var(--nav-text-secondary) !important;
+    background-color: transparent !important;
+    white-space: nowrap !important;
+    position: relative !important;
+    transition: color 150ms var(--nav-ease), background-color 150ms var(--nav-ease) !important;
+  }
+
+  .site-header .header-nav .nav.navbar-nav > li > a:hover,
+  .site-header .header-nav .nav.navbar-nav > li:hover > a,
+  .site-header.fullwidth .header-nav .nav.navbar-nav > li:hover > a,
+  html.layout-dark .site-header .header-nav .nav.navbar-nav > li:hover > a,
+  body.layout-dark .site-header .header-nav .nav.navbar-nav > li:hover > a {
+    background-color: var(--nav-raised) !important;
+    color: var(--nav-text) !important;
+  }
+
+  .site-header .header-nav .nav.navbar-nav > li.active > a,
+  .site-header .header-nav .nav.navbar-nav > li > a.active,
+  .site-header.fullwidth .header-nav .nav.navbar-nav > li.active > a,
+  .site-header.fullwidth .is-fixed .header-nav .nav.navbar-nav > li.active > a,
+  html.layout-dark .site-header .header-nav .nav.navbar-nav > li.active > a,
+  body.layout-dark .site-header .header-nav .nav.navbar-nav > li.active > a {
+    background-color: var(--nav-accent-soft) !important;
+    color: var(--nav-text) !important;
+  }
+
+  .site-header .header-nav .nav.navbar-nav > li.active > a::after,
+  .site-header .header-nav .nav.navbar-nav > li > a.active::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 4px;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--nav-accent);
+  }
+
+  .site-header .header-nav .nav.navbar-nav > li > a svg {
+    width: 14px;
+    height: 14px;
+    color: var(--nav-text-muted);
+    transition: transform 150ms var(--nav-ease);
+  }
+
+  .site-header .header-nav .nav.navbar-nav > li:hover > a svg {
+    color: var(--nav-text-secondary);
+  }
+
+  /* Desktop dropdown menus */
+  .site-header .header-nav .nav.navbar-nav > li > .sub-menu,
+  html.layout-dark .site-header .header-nav .nav.navbar-nav > li > .sub-menu,
+  body.layout-dark .site-header .header-nav .nav.navbar-nav > li > .sub-menu {
+    position: absolute !important;
+    top: calc(100% + 4px) !important;
+    left: 0 !important;
+    min-width: 184px !important;
+    padding: 6px !important;
+    border-radius: 10px !important;
+    background-color: var(--nav-surface) !important;
+    border: 1px solid var(--nav-border-strong) !important;
+    box-shadow: var(--nav-shadow) !important;
+    z-index: 1000 !important;
+  }
+
+  .site-header .header-nav .nav.navbar-nav > li > .sub-menu li {
+    margin: 0 !important;
+    border: none !important;
+  }
+
+  .site-header .header-nav .nav.navbar-nav > li > .sub-menu li a,
+  html.layout-dark .site-header .header-nav .nav.navbar-nav > li > .sub-menu li a,
+  body.layout-dark .site-header .header-nav .nav.navbar-nav > li > .sub-menu li a {
+    display: flex !important;
+    align-items: center !important;
+    height: 34px !important;
+    padding: 0 10px !important;
+    border-radius: 6px !important;
+    font-family: var(--nav-font) !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    text-transform: none !important;
+    color: var(--nav-text-secondary) !important;
+    background: transparent !important;
+  }
+
+  .site-header .header-nav .nav.navbar-nav > li > .sub-menu li a:hover,
+  html.layout-dark .site-header .header-nav .nav.navbar-nav > li > .sub-menu li a:hover,
+  body.layout-dark .site-header .header-nav .nav.navbar-nav > li > .sub-menu li a:hover {
+    background-color: var(--nav-raised) !important;
+    color: var(--nav-text) !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Right Action Cluster (Search + Theme Toggle + Login Dropdown)
+   -------------------------------------------------------------------------- */
+.site-header .extra-nav {
+  order: 2 !important;
+  flex: 0 0 auto !important;
+  float: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  height: 64px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.site-header .extra-nav .extra-cell {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+/* 36x36 Search Icon Button */
+.site-header .extra-nav .nav-search-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--nav-border-strong) !important;
+  background-color: transparent !important;
+  color: var(--nav-text-secondary) !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  transition: color 150ms var(--nav-ease), background-color 150ms var(--nav-ease), border-color 150ms var(--nav-ease) !important;
+}
+
+.site-header .extra-nav .nav-search-link:hover {
+  background-color: var(--nav-raised) !important;
+  color: var(--nav-text) !important;
+}
+
+/* Clean 68x36 Theme Switch (overrides broken templete.css + responsive-fix.css) */
+.site-header .layout-btn.site-theme-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  position: relative !important;
+  width: 68px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 3px !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+  background-color: var(--nav-raised) !important;
+  border: 1px solid var(--nav-border-strong) !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  user-select: none;
+  line-height: 1 !important;
+  font-size: 0 !important;
+}
+
+.site-header .layout-btn.site-theme-toggle::before,
+.site-header .layout-btn.site-theme-toggle::after,
+.site-header .layout-btn.site-theme-toggle .mode-label::after {
+  content: none !important;
+  display: none !important;
+}
+
+.site-header .layout-btn.site-theme-toggle input {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0 !important;
+  margin: 0 !important;
+  cursor: pointer !important;
+  z-index: 3 !important;
+}
+
+.site-theme-track {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-items: center;
+}
+
+.site-theme-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--nav-text-muted);
+  transition: color 150ms var(--nav-ease);
+}
+
+.site-theme-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background-color: var(--nav-surface);
+  border: 1px solid var(--nav-border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  transition: transform 180ms var(--nav-ease);
+  z-index: 1;
+}
+
+.site-header .layout-btn.site-theme-toggle.active .site-theme-thumb,
+.site-header .layout-btn.site-theme-toggle input:checked ~ .site-theme-thumb {
+  transform: translateX(32px);
+}
+
+.site-header .layout-btn.site-theme-toggle:not(.active) .site-theme-icon-sun,
+.site-header .layout-btn.site-theme-toggle.active .site-theme-icon-moon {
+  color: var(--nav-text);
+}
+
+/* Login / Account Dropdown Button (36px height) */
+.site-header .extra-nav .site-button.site-login-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  margin: 0 !important;
+  padding: 0 14px !important;
+  border-radius: 8px !important;
+  background-color: var(--nav-accent) !important;
+  background-image: none !important;
+  border: 1px solid var(--nav-accent) !important;
+  color: #ffffff !important;
+  font-family: var(--nav-font) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+  transition: background-color 150ms var(--nav-ease), border-color 150ms var(--nav-ease) !important;
+}
+
+.site-header .extra-nav .site-button.site-login-btn:hover {
+  background-color: var(--nav-accent-hover) !important;
+  border-color: var(--nav-accent-hover) !important;
+  color: #ffffff !important;
+}
+
+.site-header .extra-nav .dropdown .sub-menu.dropdown-menu {
+  right: 0 !important;
+  left: auto !important;
+  top: calc(100% + 6px) !important;
+  min-width: 184px !important;
+  padding: 6px !important;
+  border-radius: 10px !important;
+  background-color: var(--nav-surface) !important;
+  border: 1px solid var(--nav-border-strong) !important;
+  box-shadow: var(--nav-shadow) !important;
+}
+
+.site-header .extra-nav .dropdown .sub-menu li a,
+html.layout-dark .site-header .extra-nav .dropdown .sub-menu li a,
+body.layout-dark .site-header .extra-nav .dropdown .sub-menu li a {
+  display: flex !important;
+  align-items: center !important;
+  height: 34px !important;
+  padding: 0 10px !important;
+  border-radius: 6px !important;
+  font-family: var(--nav-font) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: var(--nav-text-secondary) !important;
+  background: transparent !important;
+}
+
+.site-header .extra-nav .dropdown .sub-menu li a:hover,
+html.layout-dark .site-header .extra-nav .dropdown .sub-menu li a:hover,
+body.layout-dark .site-header .extra-nav .dropdown .sub-menu li a:hover {
+  background-color: var(--nav-raised) !important;
+  color: var(--nav-text) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Mobile & Tablet Adjustments (<= 991.98px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 991.98px) {
+  .site-header .main-bar,
+  .site-header.fullwidth .is-fixed .main-bar {
+    height: 56px !important;
+    min-height: 56px !important;
+  }
+
+  .site-header .main-bar .container,
+  .site-header .main-bar .container.clearfix {
+    height: 56px !important;
+    padding: 0 16px !important;
+    gap: 12px !important;
+  }
+
+  .site-header .logo-header {
+    height: 56px !important;
+  }
+
+  .site-header .logo-header img {
+    height: 32px !important;
+    max-height: 32px !important;
+    max-width: 140px !important;
+  }
+
+  .site-header .extra-nav {
+    height: 56px !important;
+    order: 2 !important;
+    margin-left: auto !important;
+  }
+
+  .site-header .navbar-toggler {
+    order: 3 !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 8px 6px !important;
+    margin: 0 !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--nav-border-strong) !important;
+    gap: 4px !important;
+  }
+
+  .site-header .navbar-toggler span {
+    width: 20px !important;
+    height: 2px !important;
+    background-color: var(--nav-text) !important;
+  }
+
+  .site-header .header-nav.navbar-collapse {
+    background-color: var(--nav-bg) !important;
+    border-right: 1px solid var(--nav-border) !important;
+    height: 100dvh !important;
+  }
+
+  .site-header .header-nav.navbar-collapse .logo-header {
+    height: auto !important;
+    padding: 4px 0 16px !important;
+    border-bottom: 1px solid var(--nav-border);
+    margin-bottom: 12px !important;
+  }
+
+  .site-header .header-nav .nav.navbar-nav > li > a {
+    font-family: var(--nav-font) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    text-transform: none !important;
+    color: var(--nav-text) !important;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .site-header .main-bar .container,
+  .site-header .main-bar .container.clearfix {
+    padding: 0 12px !important;
+    gap: 8px !important;
+  }
+
+  .site-header .logo-header img {
+    height: 28px !important;
+    max-height: 28px !important;
+    max-width: 112px !important;
+  }
+
+  .site-header .extra-nav .extra-cell {
+    gap: 6px !important;
+  }
+
+  .site-header .layout-btn.site-theme-toggle {
+    width: 58px !important;
+  }
+
+  .site-theme-thumb {
+    width: 24px;
+  }
+
+  .site-header .layout-btn.site-theme-toggle.active .site-theme-thumb,
+  .site-header .layout-btn.site-theme-toggle input:checked ~ .site-theme-thumb {
+    transform: translateX(26px);
+  }
+
+  .site-header .extra-nav .site-button.site-login-btn {
+    padding: 0 10px !important;
+  }
+}

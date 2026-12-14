@@ -1,0 +1,272 @@
+/* ==========================================================================
+   LIVIK JOBS - LIGHT & DARK THEME MODES (site1 & site2)
+   Ensures Light mode renders a true light hero, search HUD, badges,
+   counters, bento cards, and dock; Dark mode renders deep slate surfaces.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   LIGHT MODE (default when html/body do NOT have .layout-dark)
+   -------------------------------------------------------------------------- */
+html:not(.layout-dark) body:not(.layout-dark),
+html:not(.layout-dark) body:not(.layout-dark) .page-wraper,
+html:not(.layout-dark) body:not(.layout-dark) .page-content {
+  background: #fafafa !important;
+  background-color: #fafafa !important;
+  color: #171717 !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-hero {
+  background: linear-gradient(180deg, #f4f6fb 0%, #fafafa 100%) !important;
+  color: #171717 !important;
+  border-bottom: 1px solid rgba(23, 23, 23, 0.08);
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-orb {
+  opacity: 0.14 !important;
+  mix-blend-mode: multiply !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-cyber-grid {
+  background-image:
+    linear-gradient(to right, rgba(23, 23, 23, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 23, 23, 0.045) 1px, transparent 1px) !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-hero-badge-pill {
+  background: #ffffff !important;
+  border: 1px solid rgba(23, 23, 23, 0.1) !important;
+  color: #171717 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-hero-title {
+  color: #171717 !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-gradient-text {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  -webkit-text-fill-color: #1d4ed8 !important;
+  color: #1d4ed8 !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-gradient-text-gold {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  -webkit-text-fill-color: #0f172a !important;
+  color: #0f172a !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-hero-subtitle {
+  color: #525252 !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-search-hud {
+  background: #ffffff !important;
+  border: 1px solid rgba(23, 23, 23, 0.1) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08) !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-search-hud div[style*="border-top"] {
+  border-top-color: rgba(23, 23, 23, 0.08) !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-input-box {
+  background: #f4f4f5 !important;
+  border: 1px solid rgba(23, 23, 23, 0.1) !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-input-box:focus-within {
+  background: #ffffff !important;
+  border-color: #1d4ed8 !important;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12) !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-input-box i {
+  color: #1d4ed8 !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-input-box input {
+  color: #171717 !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-input-box input::placeholder {
+  color: #737373 !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-search-hud a.badge.bg-dark {
+  background-color: #f4f4f5 !important;
+  color: #171717 !important;
+  border: 1px solid rgba(23, 23, 23, 0.12) !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-search-hud a.badge.bg-dark:hover {
+  background-color: #e4e4e7 !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-floating-badge {
+  background: #ffffff !important;
+  border: 1px solid rgba(23, 23, 23, 0.08) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-floating-badge h6 {
+  color: #171717 !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-floating-badge p {
+  color: #525252 !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-hud-counter {
+  background: #ffffff !important;
+  border: 1px solid rgba(23, 23, 23, 0.08) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-hud-number {
+  color: #171717 !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-hud-label {
+  color: #525252 !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-bento-section {
+  background-color: #fafafa !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-bento-section .cinema-section-heading,
+html:not(.layout-dark) body:not(.layout-dark) .cinema-bento-card h3,
+html:not(.layout-dark) body:not(.layout-dark) .cinema-bento-card h4 {
+  color: #171717 !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-bento-card .rounded-3[style*="rgba(255, 255, 255"] {
+  background: #f4f4f5 !important;
+  border-color: rgba(23, 23, 23, 0.08) !important;
+  color: #171717 !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-floating-dock {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(23, 23, 23, 0.1) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12) !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-dock-btn {
+  color: #525252 !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-dock-btn:hover {
+  background: #f4f4f5 !important;
+  color: #171717 !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-dock-btn.active,
+html:not(.layout-dark) body:not(.layout-dark) .cinema-dock-btn.primary {
+  color: #ffffff !important;
+}
+
+html:not(.layout-dark) body:not(.layout-dark) .cinema-dock-divider {
+  background: rgba(23, 23, 23, 0.1) !important;
+}
+
+/* --------------------------------------------------------------------------
+   DARK MODE (when html or body has .layout-dark)
+   -------------------------------------------------------------------------- */
+html.layout-dark body,
+body.layout-dark,
+body.dark-layout,
+html.layout-dark .page-wraper,
+body.layout-dark .page-wraper,
+html.layout-dark .page-content,
+body.layout-dark .page-content {
+  background: #141415 !important;
+  background-color: #141415 !important;
+  color: #ededed !important;
+}
+
+html.layout-dark .cinema-hero,
+body.layout-dark .cinema-hero {
+  background: #0b0e17 !important;
+  color: #ededed !important;
+  border-bottom: 1px solid rgba(237, 237, 237, 0.08);
+}
+
+html.layout-dark .cinema-bento-section,
+body.layout-dark .cinema-bento-section {
+  background-color: #141415 !important;
+}
+
+html.layout-dark .cinema-bento-section .cinema-section-heading,
+body.layout-dark .cinema-bento-section .cinema-section-heading,
+html.layout-dark .cinema-bento-card h3,
+body.layout-dark .cinema-bento-card h3,
+html.layout-dark .cinema-bento-card h4,
+body.layout-dark .cinema-bento-card h4 {
+  color: #ededed !important;
+}
+
+html.layout-dark .cinema-floating-dock,
+body.layout-dark .cinema-floating-dock {
+  background: rgba(25, 25, 27, 0.92) !important;
+  border: 1px solid rgba(237, 237, 237, 0.12) !important;
+}
+
+html.layout-dark .section-full.bg-white,
+body.layout-dark .section-full.bg-white {
+  background-color: #141415 !important;
+}
+
+/* --------------------------------------------------------------------------
+   CLEAN REAL ICON BOXES & DOCK THEME ICON TOGGLE
+   -------------------------------------------------------------------------- */
+.bento-icon-clean,
+.cinema-badge-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background-color: #f4f4f5;
+  border: 1px solid rgba(23, 23, 23, 0.08);
+  color: #171717;
+}
+
+.bento-tag-clean {
+  background-color: #f4f4f5;
+  border: 1px solid rgba(23, 23, 23, 0.08);
+  color: #525252;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+html.layout-dark .bento-icon-clean,
+body.layout-dark .bento-icon-clean,
+html.layout-dark .cinema-badge-icon,
+body.layout-dark .cinema-badge-icon {
+  background-color: rgba(237, 237, 237, 0.06);
+  border: 1px solid rgba(237, 237, 237, 0.1);
+  color: #ededed;
+}
+
+html.layout-dark .bento-tag-clean,
+body.layout-dark .bento-tag-clean {
+  background-color: rgba(237, 237, 237, 0.06);
+  border: 1px solid rgba(237, 237, 237, 0.1);
+  color: #a1a1a6;
+}
+
+#dockThemeBtn .dock-icon-sun { display: none; }
+#dockThemeBtn .dock-icon-moon { display: inline-block; }
+html.layout-dark #dockThemeBtn .dock-icon-sun,
+body.layout-dark #dockThemeBtn .dock-icon-sun { display: inline-block; }
+html.layout-dark #dockThemeBtn .dock-icon-moon,
+body.layout-dark #dockThemeBtn .dock-icon-moon { display: none; }

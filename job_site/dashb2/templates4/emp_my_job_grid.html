@@ -4,15 +4,15 @@
       <div class="box-content my-jobs-page">
         <div class="box-heading">
           <div class="box-title">
-            <h3 class="mb-35">My Jobs</h3>
+            <h3 class="mb-0">My Jobs</h3>
           </div>
           <div class="box-heading-actions">
-            <a href="/dashboard2/emp_post_job/" class="btn btn-default btn-post-job">Post New Job</a>
+            <a href="/dashboard2/emp_post_job/" class="dash-btn dash-btn-primary">Post job</a>
           </div>
           <div class="box-breadcrumb">
             <div class="breadcrumbs">
               <ul>
-                <li> <a class='icon-home' href='/dashboard2/'>Admin</a></li>
+                <li> <a class='icon-home' href='/dashboard2/emp_index/'>Employer</a></li>
                 <li><span>My Jobs</span></li>
               </ul>
             </div>
@@ -82,8 +82,8 @@
                     <div class="row">
                       {% for job in jobs %}
                       <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12">
-                        <div class="card-grid-2 cinema-3d-card hover-up job-card" data-cinema-tilt-3d>
-                          <div class="card-grid-2-image-left"><span class="flash"></span>
+                        <div class="card-grid-2 job-card">
+                          <div class="card-grid-2-image-left">
                             <div class="image-box">
                               {% if job.file_upload %}
                                 <img src="{{ job.file_upload.url }}" alt="{{ job.company_name }}">
@@ -135,9 +135,9 @@
                       {% empty %}
                       <div class="col-12">
                         <div class="text-center py-5">
-                          <h4 class="text-muted">No jobs posted yet!</h4>
-                          <p class="font-md text-muted mt-3">Start by posting your first job to attract talented candidates.</p>
-                          <a href="/dashboard2/emp_post_job/" class="btn btn-default mt-3">Post a Job</a>
+                          <h4 class="text-muted">No jobs posted yet</h4>
+                          <p class="font-md text-muted mt-3">Post an opening to start receiving candidate applications</p>
+                          <a href="/dashboard2/emp_post_job/" class="dash-btn dash-btn-primary mt-3">Post job</a>
                         </div>
                       </div>
                       {% endfor %}
@@ -164,31 +164,6 @@
                       </ul>
                     </div>
                     {% endif %}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-10">
-          <div class="section-box">
-            <div class="container">
-              <div class="panel-white pt-30 pb-30 pl-15 pr-15">
-                <div class="box-swiper">
-                  <div class="swiper-container swiper-group-10">
-                    <div class="swiper-wrapper">
-                      <div class="swiper-slide"> <img src="{% static 'assets/imgs/page/dashboard/microsoft.svg' %}" alt="jobBox"></div>
-                      <div class="swiper-slide"> <img src="{% static 'assets/imgs/page/dashboard/sony.svg' %}" alt="jobBox"></div>
-                      <div class="swiper-slide"> <img src="{% static 'assets/imgs/page/dashboard/acer.svg' %}" alt="jobBox"></div>
-                      <div class="swiper-slide"> <img src="{% static 'assets/imgs/page/dashboard/nokia.svg' %}" alt="jobBox"></div>
-                      <div class="swiper-slide"> <img src="{% static 'assets/imgs/page/dashboard/asus.svg' %}" alt="jobBox"></div>
-                      <div class="swiper-slide"> <img src="{% static 'assets/imgs/page/dashboard/casio.svg' %}" alt="jobBox"></div>
-                      <div class="swiper-slide"> <img src="{% static 'assets/imgs/page/dashboard/dell.svg' %}" alt="jobBox"></div>
-                      <div class="swiper-slide"> <img src="{% static 'assets/imgs/page/dashboard/panasonic.svg' %}" alt="jobBox"></div>
-                      <div class="swiper-slide"> <img src="{% static 'assets/imgs/page/dashboard/vaio.svg' %}" alt="jobBox"></div>
-                      <div class="swiper-slide"> <img src="{% static 'assets/imgs/page/dashboard/sony.svg' %}" alt="jobBox"></div>
-                    </div>
                   </div>
                 </div>
               </div>

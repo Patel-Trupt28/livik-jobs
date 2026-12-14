@@ -39,28 +39,33 @@
     if (isDark) {
       html.classList.add('layout-dark');
       html.classList.add('dark-layout');
+      html.classList.remove('layout-light');
       html.setAttribute('data-theme', 'dark');
       if (body) {
         body.classList.add('layout-dark');
         body.classList.add('dark-layout');
+        body.classList.remove('layout-light');
         body.setAttribute('data-theme', 'dark');
       }
     } else {
       html.classList.remove('layout-dark');
       html.classList.remove('dark-layout');
+      html.classList.add('layout-light');
       html.setAttribute('data-theme', 'light');
       if (body) {
         body.classList.remove('layout-dark');
         body.classList.remove('dark-layout');
+        body.classList.add('layout-light');
         body.setAttribute('data-theme', 'light');
       }
     }
 
-    // Persist to storage and cookie
+    // Persist to storage and cookies (including switcher.js themeVersion_value)
     try {
       localStorage.setItem('layout', theme);
     } catch (e) {}
     document.cookie = 'version=' + theme + '; path=/; max-age=31536000; SameSite=Lax';
+    document.cookie = 'themeVersion_value=' + (isDark ? 'layout-dark' : 'layout-light') + '; path=/; max-age=31536000; SameSite=Lax';
 
     // Synchronize all toggle elements in the DOM
     syncToggles(isDark);
