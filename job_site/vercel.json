@@ -3,13 +3,7 @@
   "builds": [
     {
       "src": "job_site/wsgi.py",
-      "use": "@vercel/python",
-      "config": {
-        "includeFiles": [
-          "**",
-          "db.sqlite3"
-        ]
-      }
+      "use": "@vercel/python"
     }
   ],
   "routes": [

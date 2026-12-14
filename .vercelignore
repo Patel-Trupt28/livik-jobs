@@ -1,0 +1,14 @@
+.git/
+.venv/
+.idea/
+__pycache__/
+*.pyc
+staticfiles/
+job_site/staticfiles/
+netlify/
+netlify.toml
+README.md
+LICENSE
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+SECURITY.md
