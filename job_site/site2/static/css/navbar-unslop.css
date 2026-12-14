@@ -577,3 +577,81 @@ body.layout-dark .site-header .extra-nav .dropdown .sub-menu li a:hover {
     padding: 0 10px !important;
   }
 }
+
+/* =========================================================================
+   FLOATING SCROLL-TO-TOP & CHATBOT STACK (NO OVERLAP)
+   ========================================================================= */
+button.scroltop,
+body.resume-inspired button.scroltop {
+  position: fixed !important;
+  right: 27px !important;
+  bottom: 88px !important;
+  width: 44px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  border-radius: 50% !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #1e293b !important;
+  font-size: 14px !important;
+  line-height: 42px !important;
+  text-align: center !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14) !important;
+  z-index: 998 !important;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
+}
+
+button.scroltop:hover,
+body.resume-inspired button.scroltop:hover {
+  border-color: #2563eb !important;
+  color: #2563eb !important;
+  transform: translateY(-2px);
+}
+
+html.layout-dark button.scroltop,
+html[data-theme="dark"] button.scroltop,
+body.layout-dark button.scroltop,
+html.layout-dark body.resume-inspired button.scroltop,
+body.layout-dark.resume-inspired button.scroltop {
+  background: #1e293b !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+html.layout-dark button.scroltop:hover,
+html[data-theme="dark"] button.scroltop:hover,
+body.layout-dark button.scroltop:hover {
+  border-color: #3b82f6 !important;
+  color: #60a5fa !important;
+}
+
+.chatbot-widget .chatbot-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 54px !important;
+  height: 54px !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  font-size: 20px !important;
+  cursor: pointer;
+}
+
+@media (max-width: 575.98px) {
+  .chatbot-widget {
+    right: 14px !important;
+    bottom: max(16px, env(safe-area-inset-bottom)) !important;
+  }
+
+  button.scroltop,
+  body.resume-inspired button.scroltop {
+    right: 19px !important;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 66px) !important;
+    width: 44px !important;
+    height: 44px !important;
+    line-height: 42px !important;
+  }
+}
