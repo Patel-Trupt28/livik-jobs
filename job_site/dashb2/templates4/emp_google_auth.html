@@ -143,7 +143,10 @@
 
                       {% if google_client_configured %}
                       <a href="/dashboard2/gmail/connect/" class="btn btn-default btn-brand">Sign in with Google</a>
-                      <a href="/dashboard2/gmail/disconnect/" class="btn btn-border ms-2">Disconnect</a>
+                      <form method="post" action="/dashboard2/gmail/disconnect/" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-border ms-2">Disconnect</button>
+                      </form>
                       {% else %}
                       <button class="btn btn-secondary" disabled>Sign in with Google</button>
                       <p class="font-sm text-muted mt-10 mb-0">Save valid Google Client ID and Client Secret first.</p>

@@ -1,24 +1,34 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth import update_session_auth_hash
-from django.db.models import Count
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
+from django.core.validators import validate_email
+from django.db import IntegrityError, models
+from django.db.models import Count
 from django.db.models.functions import TruncMonth
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.db import models
 from django.utils import timezone
 
-from dashb2.models import Job
 from account.models import Employee, EmployeeProfile, UserSettings
+from dashb2.models import Job
+from job_site.security import (
+    ALLOWED_THEMES,
+    ALLOWED_VISIBILITIES,
+    employee_required,
+    validate_image_upload,
+    validate_resume_upload,
+    validate_safe_url,
+)
 
 from .models import JobApplication
 
-# Create your views here.
+@employee_required
 def index(request):
     return render(request, 'index1.html')
 
-@login_required
+@employee_required
 def dprofile(request):
     profile, _ = EmployeeProfile.objects.get_or_create(
         user=request.user,
@@ -32,6 +42,11 @@ def dprofile(request):
     if request.method == 'POST':
         photo = request.FILES.get('profile_photo')
         if photo:
+            try:
+                photo = validate_image_upload(photo)
+            except ValueError as exc:
+                messages.error(request, str(exc))
+                return redirect('/dashboard1/profile/')
             employee = Employee.objects.filter(username=request.user).first()
             if employee:
                 employee.photo = photo
@@ -40,10 +55,27 @@ def dprofile(request):
             else:
                 messages.error(request, 'Employee profile not found.')
 
+        new_email = request.POST.get('email', profile.email).strip()
+        if new_email:
+            try:
+                validate_email(new_email)
+            except ValidationError:
+                messages.error(request, 'Please enter a valid email address.')
+                return redirect('/dashboard1/profile/')
+
+        try:
+            website = validate_safe_url(request.POST.get('website', profile.website))
+            facebook = validate_safe_url(request.POST.get('facebook', profile.facebook))
+            twitter = validate_safe_url(request.POST.get('twitter', profile.twitter))
+            instagram = validate_safe_url(request.POST.get('instagram', profile.instagram))
+        except ValueError as exc:
+            messages.error(request, str(exc))
+            return redirect('/dashboard1/profile/')
+
         profile.full_name = request.POST.get('full_name', profile.full_name)
-        profile.email = request.POST.get('email', profile.email)
+        profile.email = new_email
         profile.phone = request.POST.get('phone', profile.phone)
-        profile.website = request.POST.get('website', profile.website)
+        profile.website = website
         profile.bio = request.POST.get('bio', profile.bio)
         profile.experience_years = request.POST.get('experience_years', profile.experience_years)
         profile.education = request.POST.get('education', profile.education)
@@ -62,9 +94,9 @@ def dprofile(request):
         profile.map_address = request.POST.get('map_address', profile.map_address)
         profile.latitude = request.POST.get('latitude', profile.latitude)
         profile.longitude = request.POST.get('longitude', profile.longitude)
-        profile.facebook = request.POST.get('facebook', profile.facebook)
-        profile.twitter = request.POST.get('twitter', profile.twitter)
-        profile.instagram = request.POST.get('instagram', profile.instagram)
+        profile.facebook = facebook
+        profile.twitter = twitter
+        profile.instagram = instagram
         profile.skills = request.POST.get('skills', profile.skills)
         profile.preferred_locations = request.POST.get('preferred_locations', profile.preferred_locations)
         profile.preferred_job_titles = request.POST.get('preferred_job_titles', profile.preferred_job_titles)
@@ -84,9 +116,11 @@ def dprofile(request):
 def login(request):
     return render(request, 'login.html')
 
+@employee_required
 def recruiters(request):
     jobs = (
         Job.objects
+        .filter(is_published=True)
         .exclude(company_name__isnull=True)
         .exclude(company_name='')
         .order_by('company_name', '-created_at')
@@ -117,24 +151,38 @@ def recruiters(request):
     return render(request, 'recruiters.html', {'companies': companies})
 
 
+@employee_required
 def my_job_grid(request):
     if request.method == 'POST':
-        if not request.user.is_authenticated:
-            messages.error(request, 'Please log in or register to apply for a job.')
-            return redirect('/account/login/')
-
         job_id = request.POST.get('job_id')
-        job = get_object_or_404(Job, id=job_id, is_closed=False)
+        job = get_object_or_404(Job, id=job_id, is_published=True, is_closed=False)
 
-        applicant_name = request.POST.get('applicant_name', '').strip()
-        email = request.POST.get('email', '').strip()
-        phone = request.POST.get('phone', '').strip()
+        applicant_name = request.POST.get('applicant_name', '').strip()[:150]
+        email = request.POST.get('email', '').strip().lower()[:254]
+        phone = request.POST.get('phone', '').strip()[:20]
 
         if not applicant_name or not email or not phone:
             messages.error(request, 'Name, email, and phone are required.')
             return redirect('/dashboard1/my_job_grid/')
 
-        # Prevent duplicate applications by the same logged-in user or email
+        try:
+            validate_email(email)
+        except ValidationError:
+            messages.error(request, 'Please provide a valid email address.')
+            return redirect('/dashboard1/my_job_grid/')
+
+        try:
+            experience_years = max(0, int(request.POST.get('experience_years') or 0))
+        except (TypeError, ValueError):
+            messages.error(request, 'Experience years must be a valid non-negative number.')
+            return redirect('/dashboard1/my_job_grid/')
+
+        try:
+            resume = validate_resume_upload(request.FILES.get('resume'))
+        except ValueError as exc:
+            messages.error(request, str(exc))
+            return redirect('/dashboard1/my_job_grid/')
+
         duplicate_qs = JobApplication.objects.filter(job=job).filter(
             models.Q(applicant_user=request.user) |
             models.Q(email__iexact=email)
@@ -143,28 +191,26 @@ def my_job_grid(request):
             messages.warning(request, f'You have already applied for "{job.job_title}".')
             return redirect('/dashboard1/my_job_grid/')
 
-        JobApplication.objects.create(
-            job=job,
-            applicant_user=request.user,
-            applicant_name=applicant_name,
-            email=email,
-            phone=phone,
-            current_location=request.POST.get('current_location', '').strip(),
-            experience_years=request.POST.get('experience_years') or 0,
-            cover_letter=request.POST.get('cover_letter', '').strip(),
-            resume=request.FILES.get('resume')
-        )
-
-        # Track applied jobs in session for immediate UI disable (covers anonymous users)
-        applied_session = set(request.session.get('applied_jobs', []))
-        applied_session.add(job.id)
-        request.session['applied_jobs'] = list(applied_session)
-        request.session['last_applicant_email'] = email
+        try:
+            JobApplication.objects.create(
+                job=job,
+                applicant_user=request.user,
+                applicant_name=applicant_name,
+                email=email,
+                phone=phone,
+                current_location=request.POST.get('current_location', '').strip()[:150],
+                experience_years=experience_years,
+                cover_letter=request.POST.get('cover_letter', '').strip()[:5000],
+                resume=resume,
+            )
+        except IntegrityError:
+            messages.warning(request, f'You have already applied for "{job.job_title}".')
+            return redirect('/dashboard1/my_job_grid/')
 
         messages.success(request, f'Application submitted for "{job.job_title}".')
         return redirect('/dashboard1/my_job_grid/')
 
-    jobs_list = Job.objects.filter(is_closed=False).order_by('-created_at')
+    jobs_list = Job.objects.filter(is_published=True, is_closed=False).order_by('-created_at')
     for job in jobs_list:
         job.tag_list = [tag.strip() for tag in (job.tags or '').split(',') if tag.strip()]
 
@@ -172,24 +218,9 @@ def my_job_grid(request):
     page_number = request.GET.get('page')
     jobs = paginator.get_page(page_number)
 
-    applied_job_ids = set()
-    if request.user.is_authenticated:
-        applied_job_ids |= set(
-            JobApplication.objects.filter(applicant_user=request.user).values_list('job_id', flat=True)
-        )
-        # Also respect prior applications made with this user's email
-        if request.user.email:
-            applied_job_ids |= set(
-                JobApplication.objects.filter(email__iexact=request.user.email).values_list('job_id', flat=True)
-            )
-    # Include session-tracked applied jobs (anonymous or immediate feedback)
-    applied_job_ids |= set(request.session.get('applied_jobs', []))
-    # Include jobs applied with the last email used in this session
-    last_email = request.session.get('last_applicant_email')
-    if last_email:
-        applied_job_ids |= set(
-            JobApplication.objects.filter(email__iexact=last_email).values_list('job_id', flat=True)
-        )
+    applied_job_ids = set(
+        JobApplication.objects.filter(applicant_user=request.user).values_list('job_id', flat=True)
+    )
     for job in jobs:
         job.has_applied = job.id in applied_job_ids
 
@@ -199,7 +230,7 @@ def my_job_grid(request):
     })
 
 
-@login_required
+@employee_required
 def settings(request):
     settings_obj, _ = UserSettings.objects.get_or_create(user=request.user)
 
@@ -218,10 +249,16 @@ def settings(request):
             elif len(new_password) < 8:
                 messages.error(request, 'New password must be at least 8 characters.')
             else:
-                request.user.set_password(new_password)
-                request.user.save(update_fields=['password'])
-                update_session_auth_hash(request, request.user)
-                messages.success(request, 'Password updated successfully.')
+                try:
+                    validate_password(new_password, user=request.user)
+                except ValidationError as exc:
+                    for msg in exc.messages:
+                        messages.error(request, msg)
+                else:
+                    request.user.set_password(new_password)
+                    request.user.save(update_fields=['password'])
+                    update_session_auth_hash(request, request.user)
+                    messages.success(request, 'Password updated successfully.')
 
             settings_obj.two_factor_enabled = request.POST.get('two_factor_enabled') == 'on'
             settings_obj.save(update_fields=['two_factor_enabled'])
@@ -242,7 +279,11 @@ def settings(request):
             messages.success(request, 'Notification settings saved.')
 
         elif action == 'privacy':
-            settings_obj.profile_visibility = request.POST.get('profile_visibility', settings_obj.profile_visibility)
+            visibility = request.POST.get('profile_visibility', settings_obj.profile_visibility)
+            if visibility not in ALLOWED_VISIBILITIES:
+                messages.error(request, 'Invalid profile visibility option.')
+                return redirect('/dashboard1/settings/')
+            settings_obj.profile_visibility = visibility
             settings_obj.show_email = request.POST.get('show_email') == 'yes'
             settings_obj.allow_search_index = request.POST.get('allow_search_index') == 'on'
             settings_obj.save(update_fields=[
@@ -253,9 +294,12 @@ def settings(request):
             messages.success(request, 'Privacy settings saved.')
 
         elif action == 'preferences':
-            settings_obj.theme_preference = request.POST.get('theme_preference', settings_obj.theme_preference)
-            settings_obj.language = request.POST.get('language', settings_obj.language)
-            settings_obj.timezone = request.POST.get('timezone', settings_obj.timezone)
+            theme_pref = request.POST.get('theme_preference', settings_obj.theme_preference)
+            if theme_pref not in ALLOWED_THEMES:
+                theme_pref = settings_obj.theme_preference
+            settings_obj.theme_preference = theme_pref
+            settings_obj.language = request.POST.get('language', settings_obj.language)[:10]
+            settings_obj.timezone = request.POST.get('timezone', settings_obj.timezone)[:64]
             settings_obj.save(update_fields=['theme_preference', 'language', 'timezone'])
             messages.success(request, 'Preferences saved.')
 
@@ -304,13 +348,14 @@ def _series_for(qs, date_field, months):
     return [index.get(month, 0) for month in months]
 
 
+@employee_required
 def dashboard_stats(request):
     now = timezone.now()
     months = _month_range(now, 12)
     labels = [month.strftime('%b') for month in months]
 
-    jobs_qs = Job.objects.all()
-    applications_qs = JobApplication.objects.all()
+    jobs_qs = Job.objects.filter(is_published=True)
+    applications_qs = JobApplication.objects.filter(applicant_user=request.user)
 
     metrics = {
         'total_jobs': jobs_qs.count(),

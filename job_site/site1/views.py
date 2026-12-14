@@ -1,141 +1,115 @@
-from django.contrib.auth.models import User
-from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponse, JsonResponse
-from .models import Contact
-from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import login_required
-from django.views.decorators.csrf import csrf_exempt
 import json
 import os
-import urllib.request
 import urllib.error
-import time
-from dashb2.models import Job
-from dashb1.models import JobApplication
-from django.db import models
+import urllib.request
+
+from django.contrib import messages
+from django.contrib.auth import logout
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.db import IntegrityError, models
 from django.db.models import Q
-from account.models import EmployeeProfile, EmployerProfile, Employee, Employer
+from django.http import HttpResponseForbidden, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+
+from account.models import Employee, EmployeeProfile, Employer, EmployerProfile
+from dashb1.models import JobApplication
+from dashb2.models import Job
+from job_site.security import (
+    build_landing_context,
+    can_view_profile,
+    check_rate_limit,
+    filter_visible_profiles,
+    validate_resume_upload,
+)
+
+from .models import Contact
+
 
 def index(request):
-    recent_jobs = Job.objects.filter(is_published=True, is_closed=False).order_by('-created_at')[:5]
-    total_jobs = Job.objects.filter(is_published=True).count()
-    total_employees = Employee.objects.count()
-    total_employers = Employer.objects.count()
-    total_applications = JobApplication.objects.count()
+    return render(request, 'index.html', build_landing_context())
 
-    latest_employee_profiles = (
-        EmployeeProfile.objects.select_related('user').order_by('-id')[:3]
-    )
-    latest_employer_profiles = (
-        EmployerProfile.objects.select_related('user').order_by('-id')[:3]
-    )
-
-    employee_photo_map = {}
-    if latest_employee_profiles:
-        employee_users = [profile.user for profile in latest_employee_profiles]
-        for emp in Employee.objects.filter(username__in=employee_users).select_related('username'):
-            if emp.photo:
-                employee_photo_map[emp.username_id] = emp.photo.url
-
-    employer_photo_map = {}
-    if latest_employer_profiles:
-        employer_users = [profile.user for profile in latest_employer_profiles]
-        for emp in Employer.objects.filter(username__in=employer_users).select_related('username'):
-            if emp.photo:
-                employer_photo_map[emp.username_id] = emp.photo.url
-
-    for profile in latest_employee_profiles:
-        profile.photo_url = employee_photo_map.get(profile.user_id)
-    for profile in latest_employer_profiles:
-        profile.photo_url = employer_photo_map.get(profile.user_id)
-
-    testimonials = []
-    for profile in EmployeeProfile.objects.exclude(bio='').order_by('-id')[:2]:
-        testimonials.append({
-            'name': profile.full_name or profile.user.username,
-            'role': 'Employee',
-            'bio': profile.bio,
-            'photo_url': employee_photo_map.get(profile.user_id),
-        })
-    for profile in EmployerProfile.objects.exclude(bio='').order_by('-id')[:2]:
-        testimonials.append({
-            'name': profile.full_name or profile.user.username,
-            'role': 'Employer',
-            'bio': profile.bio,
-            'photo_url': employer_photo_map.get(profile.user_id),
-        })
-    testimonials = testimonials[:3]
-
-    return render(request, 'index.html', {
-        'recent_jobs': recent_jobs,
-        'total_jobs': total_jobs,
-        'total_employees': total_employees,
-        'total_employers': total_employers,
-        'total_applications': total_applications,
-        'latest_employee_profiles': latest_employee_profiles,
-        'latest_employer_profiles': latest_employer_profiles,
-        'testimonials': testimonials,
-    })
 
 def job_my_resume(request):
     return render(request, 'job_my_resume.html')
 
+
 def job_cv_manager(request):
     return render(request, 'job_cv_manager.html')
+
 
 def about_us(request):
     return render(request, 'about_us.html')
 
+
 def companies(request):
-    companies = (
+    company_names = (
         Job.objects
+        .filter(is_published=True)
         .exclude(company_name__isnull=True)
         .exclude(company_name__exact='')
         .values_list('company_name', flat=True)
         .distinct()
         .order_by('company_name')
     )
-    return render(request, 'companies.html', {'companies': companies})
+    return render(request, 'companies.html', {'companies': company_names})
 
-@csrf_exempt
+
 def chat_response(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+    if not check_rate_limit(request, 'chat', limit=20, window_seconds=60):
+        return JsonResponse({'error': 'Too many chat requests. Please wait a moment.'}, status=429)
+
+    if len(request.body) > 16384:
+        return JsonResponse({'error': 'Payload too large.'}, status=400)
 
     use_ollama = os.environ.get('USE_OLLAMA', '').strip().lower() in {'1', 'true', 'yes'}
     api_key = os.environ.get('OPENAI_API_KEY', '').strip()
 
     try:
         payload = json.loads(request.body.decode('utf-8'))
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, UnicodeDecodeError):
         return JsonResponse({'error': 'Invalid JSON'}, status=400)
 
-    messages = payload.get('messages', [])
+    if not isinstance(payload, dict):
+        return JsonResponse({'error': 'Invalid payload'}, status=400)
+
+    raw_messages = payload.get('messages', [])
     if isinstance(payload.get('use_ollama'), bool):
         use_ollama = payload['use_ollama']
     if not api_key and not use_ollama:
-        # Fall back to Ollama when no OpenAI key is configured.
         use_ollama = True
-    if not isinstance(messages, list):
+    if not isinstance(raw_messages, list):
         return JsonResponse({'error': 'Invalid messages'}, status=400)
 
-    # Cap conversation size to reduce latency/cost.
-    messages = messages[-8:]
+    # Whitelist roles strictly (prevent system/developer prompt injection) and cap size.
+    sanitized_messages = []
+    for item in raw_messages[-8:]:
+        if not isinstance(item, dict):
+            continue
+        role = item.get('role')
+        content = item.get('content')
+        if role not in ('user', 'assistant') or not isinstance(content, str):
+            continue
+        trimmed = content.strip()[:1000]
+        if trimmed:
+            sanitized_messages.append({'role': role, 'content': trimmed})
+
+    if not sanitized_messages:
+        return JsonResponse({'error': 'Please enter a valid message.'}, status=400)
 
     model = os.environ.get('OLLAMA_MODEL', 'llama2') if use_ollama else os.environ.get('OPENAI_MODEL', 'gpt-5')
     system_prompt = 'You are a helpful job portal assistant. Be concise and practical.'
 
-    # Add lightweight DB context for job/company queries.
     latest_user_text = ''
-    for msg in reversed(messages):
-        if msg.get('role') == 'user':
-            latest_user_text = msg.get('content', '')
+    for msg in reversed(sanitized_messages):
+        if msg['role'] == 'user':
+            latest_user_text = msg['content']
             break
-    if isinstance(latest_user_text, str):
-        query_lower = latest_user_text.lower()
-    else:
-        query_lower = ''
+    query_lower = latest_user_text.lower()
 
     if any(token in query_lower for token in ('job', 'jobs', 'company', 'companies', 'openings', 'vacancy', 'vacancies', 'list')):
         try:
@@ -152,11 +126,10 @@ def chat_response(request):
                 .values_list('company_name', flat=True)
                 .distinct()[:10]
             )
-            job_lines = []
-            for job in recent_jobs:
-                job_lines.append(
-                    f'- {job.job_title} | {job.company_name or "Unknown company"} | {job.location or "Location not set"} | {job.job_type} | {job.salary or "Salary not set"}'
-                )
+            job_lines = [
+                f'- {job.job_title} | {job.company_name or "Unknown company"} | {job.location or "Location not set"} | {job.job_type} | {job.salary or "Salary not set"}'
+                for job in recent_jobs
+            ]
             companies_line = ', '.join(company_names) if company_names else 'No companies found.'
             context_block = (
                 'Current database snapshot:\n'
@@ -168,33 +141,24 @@ def chat_response(request):
             pass
 
     if use_ollama:
-        ollama_messages = [{'role': 'system', 'content': system_prompt}]
-        ollama_messages.extend(messages)
+        ollama_messages = [{'role': 'system', 'content': system_prompt}] + sanitized_messages
         request_body = json.dumps({
             'model': model,
             'messages': ollama_messages,
             'stream': False,
-            'options': {
-                'num_predict': 128
-            }
+            'options': {'num_predict': 128},
         }).encode('utf-8')
-    else:
-        request_body = json.dumps({
-            'model': model,
-            'input': [
-                {'role': 'system', 'content': system_prompt},
-                *messages
-            ]
-        }).encode('utf-8')
-
-    if use_ollama:
         req = urllib.request.Request(
             'http://localhost:11434/api/chat',
             data=request_body,
             headers={'Content-Type': 'application/json'},
-            method='POST'
+            method='POST',
         )
     else:
+        request_body = json.dumps({
+            'model': model,
+            'input': [{'role': 'system', 'content': system_prompt}, *sanitized_messages],
+        }).encode('utf-8')
         req = urllib.request.Request(
             'https://api.openai.com/v1/responses',
             data=request_body,
@@ -202,59 +166,47 @@ def chat_response(request):
                 'Content-Type': 'application/json',
                 'Authorization': f'Bearer {api_key}',
             },
-            method='POST'
+            method='POST',
         )
 
-    max_retries = 2
-    for attempt in range(max_retries + 1):
-        try:
-            timeout_seconds = 120 if use_ollama else 20
-            with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
-                data = json.loads(resp.read().decode('utf-8'))
-            if use_ollama:
-                text = (data.get('message') or {}).get('content', '')
-            else:
-                output_items = data.get('output') or []
-                text = ''
-                for item in output_items:
-                    if item.get('type') != 'message':
-                        continue
-                    for content_item in item.get('content') or []:
-                        if content_item.get('type') == 'output_text':
-                            text = content_item.get('text', '')
-                            break
-                    if text:
-                        break
-            return JsonResponse({'text': text.strip()})
-        except urllib.error.HTTPError as exc:
-            if exc.code == 429:
-                retry_after = exc.headers.get('Retry-After')
-                try:
-                    retry_after = int(retry_after) if retry_after else 5
-                except ValueError:
-                    retry_after = 5
-                if attempt < max_retries:
-                    time.sleep(retry_after)
+    try:
+        timeout_seconds = 15 if not use_ollama else 30
+        with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
+            data = json.loads(resp.read().decode('utf-8'))
+        if use_ollama:
+            text = (data.get('message') or {}).get('content', '')
+        else:
+            output_items = data.get('output') or []
+            text = ''
+            for item in output_items:
+                if item.get('type') != 'message':
                     continue
-                return JsonResponse({'error': f'Rate limited. Please wait {retry_after} seconds and try again.'}, status=429)
-            try:
-                error_body = exc.read().decode('utf-8')
-            except Exception:
-                error_body = ''
-            return JsonResponse({'error': f'Upstream error: {exc} {error_body}'.strip()}, status=502)
-        except Exception as exc:
-            return JsonResponse({'error': f'Upstream error: {exc}'}, status=502)
+                for content_item in item.get('content') or []:
+                    if content_item.get('type') == 'output_text':
+                        text = content_item.get('text', '')
+                        break
+                if text:
+                    break
+        return JsonResponse({'text': text.strip()})
+    except urllib.error.HTTPError as exc:
+        if exc.code == 429:
+            return JsonResponse({'error': 'Assistant is temporarily busy. Please try again shortly.'}, status=429)
+        return JsonResponse({'error': 'Assistant service is unavailable right now.'}, status=502)
+    except Exception:
+        return JsonResponse({'error': 'Assistant service is unavailable right now.'}, status=502)
+
 
 @login_required(login_url='/account/login/')
 def global_search(request):
-    query = (request.GET.get('q') or '').strip()
-    employee_profiles = EmployeeProfile.objects.none()
-    employer_profiles = EmployerProfile.objects.none()
+    query = (request.GET.get('q') or '').strip()[:100]
+    employee_profiles = []
+    employer_profiles = []
     companies = []
 
     if query:
-        employee_profiles = (
+        emp_qs = (
             EmployeeProfile.objects
+            .filter(user__is_active=True)
             .filter(
                 Q(full_name__icontains=query) |
                 Q(user__username__icontains=query) |
@@ -264,8 +216,9 @@ def global_search(request):
             .select_related('user')
             .order_by('full_name')[:20]
         )
-        employer_profiles = (
+        empr_qs = (
             EmployerProfile.objects
+            .filter(user__is_active=True)
             .filter(
                 Q(full_name__icontains=query) |
                 Q(user__username__icontains=query) |
@@ -275,34 +228,17 @@ def global_search(request):
             .select_related('user')
             .order_by('full_name')[:20]
         )
+        employee_profiles = filter_visible_profiles(request.user, emp_qs, Employee)
+        employer_profiles = filter_visible_profiles(request.user, empr_qs, Employer)
         companies = (
             Job.objects
-            .filter(company_name__icontains=query)
+            .filter(is_published=True, company_name__icontains=query)
             .exclude(company_name__isnull=True)
             .exclude(company_name__exact='')
             .values_list('company_name', flat=True)
             .distinct()
             .order_by('company_name')[:20]
         )
-
-    employee_photo_map = {}
-    employer_photo_map = {}
-    if employee_profiles:
-        employee_users = [profile.user for profile in employee_profiles]
-        for emp in Employee.objects.filter(username__in=employee_users).select_related('username'):
-            if emp.photo:
-                employee_photo_map[emp.username_id] = emp.photo.url
-    if employer_profiles:
-        employer_users = [profile.user for profile in employer_profiles]
-        for emp in Employer.objects.filter(username__in=employer_users).select_related('username'):
-            if emp.photo:
-                employer_photo_map[emp.username_id] = emp.photo.url
-
-    for profile in employee_profiles:
-        profile.photo_url = employee_photo_map.get(profile.user_id)
-
-    for profile in employer_profiles:
-        profile.photo_url = employer_photo_map.get(profile.user_id)
 
     return render(request, 'search_results.html', {
         'query': query,
@@ -311,6 +247,7 @@ def global_search(request):
         'companies': companies,
     })
 
+
 def browse_job_list(request):
     if request.method == 'POST':
         if not request.user.is_authenticated:
@@ -318,14 +255,32 @@ def browse_job_list(request):
             return redirect('/account/login/')
 
         job_id = request.POST.get('job_id')
-        job = get_object_or_404(Job, id=job_id, is_closed=False)
+        job = get_object_or_404(Job, id=job_id, is_published=True, is_closed=False)
 
-        applicant_name = request.POST.get('applicant_name', '').strip()
-        email = request.POST.get('email', '').strip()
-        phone = request.POST.get('phone', '').strip()
+        applicant_name = request.POST.get('applicant_name', '').strip()[:150]
+        email = request.POST.get('email', '').strip().lower()[:254]
+        phone = request.POST.get('phone', '').strip()[:20]
 
         if not applicant_name or not email or not phone:
             messages.error(request, 'Name, email, and phone are required.')
+            return redirect('/browse_job_list/')
+
+        try:
+            validate_email(email)
+        except ValidationError:
+            messages.error(request, 'Please provide a valid email address.')
+            return redirect('/browse_job_list/')
+
+        try:
+            experience_years = max(0, int(request.POST.get('experience_years') or 0))
+        except (TypeError, ValueError):
+            messages.error(request, 'Experience years must be a valid non-negative number.')
+            return redirect('/browse_job_list/')
+
+        try:
+            resume = validate_resume_upload(request.FILES.get('resume'))
+        except ValueError as exc:
+            messages.error(request, str(exc))
             return redirect('/browse_job_list/')
 
         duplicate_qs = JobApplication.objects.filter(job=job).filter(
@@ -336,29 +291,28 @@ def browse_job_list(request):
             messages.warning(request, f'You have already applied for "{job.job_title}".')
             return redirect('/browse_job_list/')
 
-        JobApplication.objects.create(
-            job=job,
-            applicant_user=request.user,
-            applicant_name=applicant_name,
-            email=email,
-            phone=phone,
-            current_location=request.POST.get('current_location', '').strip(),
-            experience_years=request.POST.get('experience_years') or 0,
-            cover_letter=request.POST.get('cover_letter', '').strip(),
-            resume=request.FILES.get('resume')
-        )
-
-        applied_session = set(request.session.get('applied_jobs', []))
-        applied_session.add(job.id)
-        request.session['applied_jobs'] = list(applied_session)
-        request.session['last_applicant_email'] = email
+        try:
+            JobApplication.objects.create(
+                job=job,
+                applicant_user=request.user,
+                applicant_name=applicant_name,
+                email=email,
+                phone=phone,
+                current_location=request.POST.get('current_location', '').strip()[:150],
+                experience_years=experience_years,
+                cover_letter=request.POST.get('cover_letter', '').strip()[:5000],
+                resume=resume,
+            )
+        except IntegrityError:
+            messages.warning(request, f'You have already applied for "{job.job_title}".')
+            return redirect('/browse_job_list/')
 
         messages.success(request, f'Application submitted for "{job.job_title}".')
         return redirect('/browse_job_list/')
 
     jobs = Job.objects.filter(is_published=True)
-    search_query = (request.GET.get('q') or '').strip()
-    search_location = (request.GET.get('location') or '').strip()
+    search_query = (request.GET.get('q') or '').strip()[:100]
+    search_location = (request.GET.get('location') or '').strip()[:100]
     if search_query:
         jobs = jobs.filter(
             models.Q(job_title__icontains=search_query) |
@@ -371,18 +325,8 @@ def browse_job_list(request):
 
     applied_job_ids = set()
     if request.user.is_authenticated:
-        applied_job_ids |= set(
+        applied_job_ids = set(
             JobApplication.objects.filter(applicant_user=request.user).values_list('job_id', flat=True)
-        )
-        if request.user.email:
-            applied_job_ids |= set(
-                JobApplication.objects.filter(email__iexact=request.user.email).values_list('job_id', flat=True)
-            )
-    applied_job_ids |= set(request.session.get('applied_jobs', []))
-    last_email = request.session.get('last_applicant_email')
-    if last_email:
-        applied_job_ids |= set(
-            JobApplication.objects.filter(email__iexact=last_email).values_list('job_id', flat=True)
         )
 
     return render(request, 'browse_job_list.html', {
@@ -392,9 +336,15 @@ def browse_job_list(request):
         'search_location': search_location,
     })
 
+
 @login_required(login_url='/account/login/')
 def public_employee_profile(request, username):
     profile = get_object_or_404(EmployeeProfile, user__username=username)
+    allowed, show_email = can_view_profile(request.user, profile.user)
+    if not allowed:
+        return HttpResponseForbidden('This profile is private.')
+    if not show_email:
+        profile.email = ''
     employee = Employee.objects.filter(username=profile.user).first()
     photo_url = employee.photo.url if employee and employee.photo else None
     skill_list = [s.strip() for s in (profile.skills or '').split(',') if s.strip()]
@@ -404,9 +354,15 @@ def public_employee_profile(request, username):
         'skill_list': skill_list,
     })
 
+
 @login_required(login_url='/account/login/')
 def public_employer_profile(request, username):
     profile = get_object_or_404(EmployerProfile, user__username=username)
+    allowed, show_email = can_view_profile(request.user, profile.user)
+    if not allowed:
+        return HttpResponseForbidden('This profile is private.')
+    if not show_email:
+        profile.email = ''
     employer = Employer.objects.filter(username=profile.user).first()
     photo_url = employer.photo.url if employer and employer.photo else None
     skill_list = [s.strip() for s in (profile.skills or '').split(',') if s.strip()]
@@ -417,59 +373,40 @@ def public_employer_profile(request, username):
     })
 
 
-
-
-# def dlogin(request):
-#     if request.method == 'POST':
-#         username = request.POST.get('username')
-#         password = request.POST.get('password')
-#
-#         user = authenticate(username=username, password=password)
-#
-#         if user is not None:
-#             login(request, user)  # Django's login
-#             messages.success(request, "Login successful")
-#             return redirect('/')  # change if needed
-#         else:
-#             messages.error(request, "Invalid password")
-#             # return render(request, 'login.html')
-#             return redirect('/login')
-#     return render(request, 'login.html')
-
-# def register(request):
-#     if request.method == 'POST':
-#         fname = request.POST['dzName']
-#         lname = request.POST['dzLname']
-#         username = request.POST['username']
-#         password = request.POST['dzPassword']
-#
-#
-#         user = User.objects.create_user(username=username, password=password)
-#         user.first_name = fname
-#         user.last_name = lname
-#         user.save()
-#
-#         # messages.success(request, "Account created successfully")
-#         return redirect('/login')
-#     return render(request, 'register.html')
-
 def contact(request):
     if request.method == 'POST':
-        name = request.POST['dzName']
-        email = request.POST['dzEmail']
-        message = request.POST['dzMessage']
+        if not check_rate_limit(request, 'contact', limit=5, window_seconds=300):
+            messages.error(request, 'Too many messages sent. Please wait a few minutes before retrying.')
+            return redirect('/contact/')
 
-        c = Contact.objects.create(
+        name = (request.POST.get('dzName') or '').strip()[:150]
+        email = (request.POST.get('dzEmail') or '').strip().lower()[:254]
+        message_text = (request.POST.get('dzMessage') or '').strip()[:3000]
+
+        if not name or not email or not message_text:
+            messages.error(request, 'Name, email, and message are all required.')
+            return redirect('/contact/')
+
+        try:
+            validate_email(email)
+        except ValidationError:
+            messages.error(request, 'Please enter a valid email address.')
+            return redirect('/contact/')
+
+        Contact.objects.create(
             name=name,
             email=email,
-            message=message
+            message=message_text,
         )
-        return HttpResponse("<h1>Success!</h1>")
+        messages.success(request, 'Your message has been sent successfully.')
+        return redirect('/contact/')
 
     return render(request, 'contact.html')
 
+
 def blog_classic(request):
     return render(request, 'blog_classic.html')
+
 
 def Logout(request):
     logout(request)

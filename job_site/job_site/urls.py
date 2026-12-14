@@ -19,6 +19,7 @@ from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.views.static import serve
+from .security import protected_resume_serve
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -27,7 +28,10 @@ urlpatterns = [
     path('dashboard1/',include('dashb1.urls')),
     path('dashboard2/',include('dashb2.urls')),
     path('account/',include('account.urls')),
-
+    re_path(
+        r'^media/applications/resumes/(?P<path>.*)$',
+        protected_resume_serve,
+    ),
 ]
 
 if settings.DEBUG:

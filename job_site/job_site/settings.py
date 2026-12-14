@@ -13,10 +13,32 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-euk4a^7(3fx&tgo2j!x36wknctoz+g%jyu$!gjjm$$0sv9(lja')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 'yes')
+IS_SERVERLESS = bool(
+    os.getenv('VERCEL')
+    or os.getenv('AWS_LAMBDA_FUNCTION_NAME')
+    or os.getenv('NETLIFY')
+)
 
-ALLOWED_HOSTS = ['*']
+# SECURITY WARNING: don't run with debug turned on in production!
+_default_debug = 'False' if IS_SERVERLESS else 'True'
+DEBUG = os.getenv('DEBUG', _default_debug).lower() in ('true', '1', 'yes')
+
+_env_hosts = os.getenv('ALLOWED_HOSTS', '').strip()
+if _env_hosts:
+    ALLOWED_HOSTS = [h.strip() for h in _env_hosts.split(',') if h.strip()]
+else:
+    ALLOWED_HOSTS = [
+        '127.0.0.1',
+        'localhost',
+        'testserver',
+        '.vercel.app',
+        '.now.sh',
+        '.netlify.app',
+    ]
+    for _host_env in ('VERCEL_URL', 'VERCEL_PROJECT_PRODUCTION_URL'):
+        _host_val = os.getenv(_host_env, '').strip()
+        if _host_val and _host_val not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(_host_val)
 
 CSRF_TRUSTED_ORIGINS = [
     'https://*.vercel.app',
@@ -27,6 +49,23 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 if os.getenv('VERCEL_URL'):
     CSRF_TRUSTED_ORIGINS.append(f"https://{os.getenv('VERCEL_URL')}")
+if os.getenv('VERCEL_PROJECT_PRODUCTION_URL'):
+    CSRF_TRUSTED_ORIGINS.append(f"https://{os.getenv('VERCEL_PROJECT_PRODUCTION_URL')}")
+
+# Security & Session Cookie Hardening
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SAMESITE = 'Lax'
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = 'same-origin'
+X_FRAME_OPTIONS = 'DENY'
+DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024  # 6 MB
+FILE_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024  # 6 MB
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # Application definition
@@ -84,12 +123,6 @@ WSGI_APPLICATION = 'job_site.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
-
-IS_SERVERLESS = bool(
-    os.getenv('VERCEL')
-    or os.getenv('AWS_LAMBDA_FUNCTION_NAME')
-    or os.getenv('NETLIFY')
-)
 
 if os.getenv('DATABASE_URL'):
     try:

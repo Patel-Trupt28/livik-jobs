@@ -3,7 +3,7 @@ import secrets
 import socket
 import smtplib
 from base64 import urlsafe_b64encode
-from datetime import timedelta
+from datetime import date, timedelta
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from urllib import error as url_error
@@ -13,18 +13,28 @@ from urllib import request as url_request
 from django.conf import settings as django_settings
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
-from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.core.mail import EmailMultiAlternatives, get_connection
 from django.core.paginator import Paginator
+from django.core.validators import validate_email
 from django.db.models import Count
 from django.db.models.functions import TruncMonth
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import escape
 
 from dashb1.models import JobApplication
 from account.models import Employer, EmployerProfile, UserSettings
+from job_site.security import (
+    ALLOWED_THEMES,
+    ALLOWED_VISIBILITIES,
+    clean_email_header,
+    employer_required,
+    validate_image_upload,
+    validate_safe_url,
+)
 
 from .models import EmployerEmailConfig, JOB_TYPE, Job
 
@@ -330,6 +340,7 @@ def _google_fetch_user_email(access_token):
         return ''
 
 
+@employer_required
 def index(request):
     return render(request, 'emp_index1.html')
 
@@ -359,7 +370,7 @@ def _has_strong_password(password):
     return True
 
 
-@login_required
+@employer_required
 def settings(request):
     settings_obj, _ = UserSettings.objects.get_or_create(user=request.user)
 
@@ -414,7 +425,11 @@ def settings(request):
             messages.success(request, 'Notification settings saved.')
 
         elif action == 'privacy':
-            settings_obj.profile_visibility = request.POST.get('profile_visibility', settings_obj.profile_visibility)
+            visibility = request.POST.get('profile_visibility', settings_obj.profile_visibility)
+            if visibility not in ALLOWED_VISIBILITIES:
+                messages.error(request, 'Invalid profile visibility option.')
+                return redirect('/dashboard2/emp_settings/')
+            settings_obj.profile_visibility = visibility
             settings_obj.show_email = request.POST.get('show_email') == 'yes'
             settings_obj.allow_search_index = request.POST.get('allow_search_index') == 'on'
             settings_obj.save(update_fields=[
@@ -425,9 +440,12 @@ def settings(request):
             messages.success(request, 'Privacy settings saved.')
 
         elif action == 'preferences':
-            settings_obj.theme_preference = request.POST.get('theme_preference', settings_obj.theme_preference)
-            settings_obj.language = request.POST.get('language', settings_obj.language)
-            settings_obj.timezone = request.POST.get('timezone', settings_obj.timezone)
+            theme_pref = request.POST.get('theme_preference', settings_obj.theme_preference)
+            if theme_pref not in ALLOWED_THEMES:
+                theme_pref = settings_obj.theme_preference
+            settings_obj.theme_preference = theme_pref
+            settings_obj.language = request.POST.get('language', settings_obj.language)[:10]
+            settings_obj.timezone = request.POST.get('timezone', settings_obj.timezone)[:64]
             if not settings_obj.timezone:
                 messages.error(request, 'Timezone is required for interview scheduling.')
                 return redirect('/dashboard2/emp_settings/')
@@ -479,7 +497,7 @@ def _series_for(qs, date_field, months):
     return [index.get(month, 0) for month in months]
 
 
-@login_required
+@employer_required
 def dashboard_stats(request):
     now = timezone.now()
     months = _month_range(now, 12)
@@ -511,7 +529,7 @@ def dashboard_stats(request):
     return JsonResponse({'metrics': metrics, 'chart': chart})
 
 
-@login_required
+@employer_required
 def dprofile(request):
     profile, _ = EmployerProfile.objects.get_or_create(
         user=request.user,
@@ -525,6 +543,11 @@ def dprofile(request):
     if request.method == 'POST':
         photo = request.FILES.get('profile_photo')
         if photo:
+            try:
+                photo = validate_image_upload(photo)
+            except ValueError as exc:
+                messages.error(request, str(exc))
+                return redirect('/dashboard2/emp_profile/')
             employer = Employer.objects.filter(username=request.user).first()
             if employer:
                 employer.photo = photo
@@ -533,10 +556,27 @@ def dprofile(request):
             else:
                 messages.error(request, 'Employer profile not found.')
 
+        new_email = request.POST.get('email', profile.email).strip()
+        if new_email:
+            try:
+                validate_email(new_email)
+            except ValidationError:
+                messages.error(request, 'Please enter a valid email address.')
+                return redirect('/dashboard2/emp_profile/')
+
+        try:
+            website = validate_safe_url(request.POST.get('website', profile.website))
+            facebook = validate_safe_url(request.POST.get('facebook', profile.facebook))
+            twitter = validate_safe_url(request.POST.get('twitter', profile.twitter))
+            instagram = validate_safe_url(request.POST.get('instagram', profile.instagram))
+        except ValueError as exc:
+            messages.error(request, str(exc))
+            return redirect('/dashboard2/emp_profile/')
+
         profile.full_name = request.POST.get('full_name', profile.full_name)
-        profile.email = request.POST.get('email', profile.email)
+        profile.email = new_email
         profile.phone = request.POST.get('phone', profile.phone)
-        profile.website = request.POST.get('website', profile.website)
+        profile.website = website
         profile.bio = request.POST.get('bio', profile.bio)
         profile.experience_years = request.POST.get('experience_years', profile.experience_years)
         profile.education = request.POST.get('education', profile.education)
@@ -550,9 +590,9 @@ def dprofile(request):
         profile.map_address = request.POST.get('map_address', profile.map_address)
         profile.latitude = request.POST.get('latitude', profile.latitude)
         profile.longitude = request.POST.get('longitude', profile.longitude)
-        profile.facebook = request.POST.get('facebook', profile.facebook)
-        profile.twitter = request.POST.get('twitter', profile.twitter)
-        profile.instagram = request.POST.get('instagram', profile.instagram)
+        profile.facebook = facebook
+        profile.twitter = twitter
+        profile.instagram = instagram
         profile.skills = request.POST.get('skills', profile.skills)
         profile.save()
 
@@ -566,9 +606,11 @@ def login(request):
     return render(request, 'emp_login.html')
 
 
+@employer_required
 def recruiters(request):
     jobs = (
         Job.objects
+        .filter(is_published=True)
         .exclude(company_name__isnull=True)
         .exclude(company_name='')
         .order_by('company_name', '-created_at')
@@ -599,7 +641,7 @@ def recruiters(request):
     return render(request, 'emp_recruiters.html', {'companies': companies})
 
 
-@login_required
+@employer_required
 def google_auth_mail(request):
     email_config, _ = EmployerEmailConfig.objects.get_or_create(
         user=request.user,
@@ -734,7 +776,7 @@ def google_auth_mail(request):
     )
 
 
-@login_required
+@employer_required
 def gmail_oauth_connect(request):
     email_config, _ = EmployerEmailConfig.objects.get_or_create(
         user=request.user,
@@ -773,7 +815,7 @@ def gmail_oauth_connect(request):
     return redirect(auth_url)
 
 
-@login_required
+@employer_required
 def gmail_oauth_callback(request):
     oauth_error = request.GET.get('error')
     if oauth_error:
@@ -873,8 +915,10 @@ def gmail_oauth_callback(request):
     return redirect('/dashboard2/emp_google_auth/')
 
 
-@login_required
+@employer_required
 def gmail_oauth_disconnect(request):
+    if request.method != 'POST':
+        return redirect('/dashboard2/emp_google_auth/')
     email_config = EmployerEmailConfig.objects.filter(user=request.user).first()
     if not email_config:
         messages.info(request, 'No email settings found.')
@@ -898,7 +942,7 @@ def gmail_oauth_disconnect(request):
     return redirect('/dashboard2/emp_settings/')
 
 
-@login_required
+@employer_required
 def emp_job_applications(request):
     """List applications for the employer's jobs and handle shortlist toggles."""
     applications_qs = (
@@ -984,7 +1028,9 @@ def emp_job_applications(request):
                 )
                 return redirect('/dashboard2/emp_job_applications/')
 
-            subject = f'Interview Invitation - {application.job.job_title}'
+            subject = clean_email_header(f'Interview Invitation - {application.job.job_title}')
+            from_email = clean_email_header(from_email)
+            sender_display = request.user.get_full_name() or request.user.username
             plain_body = (
                 f'Dear {application.applicant_name},\n\n'
                 f'Congratulations! You have been shortlisted for the position of {application.job.job_title} '
@@ -999,7 +1045,7 @@ def emp_job_applications(request):
                 f'- Job type: {application.job.job_type}\n'
                 f'- Salary: {application.job.salary or "As discussed"}\n\n'
                 f'If you have questions, reach us at {from_email}.\n\n'
-                f'Best regards,\n{request.user.get_full_name() or request.user.username}'
+                f'Best regards,\n{sender_display}'
             )
             # Public banner URL for a polished, branded email layout.
             banner_url = 'https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=1200'
@@ -1009,17 +1055,17 @@ def emp_job_applications(request):
                     <img src="{banner_url}" alt="Interview Invitation" style="width:100%;height:200px;object-fit:cover;display:block;">
                     <div style="padding:24px;">
                       <h2 style="margin:0 0 10px;color:#13314d;">Interview Invitation</h2>
-                      <p style="margin:0 0 14px;color:#2d445a;">Dear {application.applicant_name},</p>
+                      <p style="margin:0 0 14px;color:#2d445a;">Dear {escape(application.applicant_name)},</p>
                       <p style="margin:0 0 14px;color:#2d445a;">
                         Congratulations. You have been <strong>shortlisted</strong> for the role of
-                        <strong>{application.job.job_title}</strong> at <strong>{application.job.company_name or "our company"}</strong>.
+                        <strong>{escape(application.job.job_title)}</strong> at <strong>{escape(application.job.company_name or "our company")}</strong>.
                       </p>
                       <div style="margin:18px 0;padding:14px;background:#f8fbff;border:1px solid #deebfb;border-radius:10px;">
                         <p style="margin:0 0 8px;color:#173b5c;"><strong>Role Summary</strong></p>
-                        <p style="margin:0;color:#2d445a;">Job: {application.job.job_title}</p>
-                        <p style="margin:4px 0 0;color:#2d445a;">Location: {application.job.location or "Remote/Onsite to be discussed"}</p>
-                        <p style="margin:4px 0 0;color:#2d445a;">Job type: {application.job.job_type}</p>
-                        <p style="margin:4px 0 0;color:#2d445a;">Salary: {application.job.salary or "As discussed"}</p>
+                        <p style="margin:0;color:#2d445a;">Job: {escape(application.job.job_title)}</p>
+                        <p style="margin:4px 0 0;color:#2d445a;">Location: {escape(application.job.location or "Remote/Onsite to be discussed")}</p>
+                        <p style="margin:4px 0 0;color:#2d445a;">Job type: {escape(application.job.job_type)}</p>
+                        <p style="margin:4px 0 0;color:#2d445a;">Salary: {escape(application.job.salary or "As discussed")}</p>
                       </div>
                       <p style="margin:0 0 8px;color:#2d445a;"><strong>Next steps</strong></p>
                       <ul style="margin:0 0 14px 18px;padding:0;color:#2d445a;">
@@ -1027,8 +1073,8 @@ def emp_job_applications(request):
                         <li>Please reply with your preferred availability.</li>
                         <li>Bring your updated resume and portfolio (if applicable).</li>
                       </ul>
-                      <p style="margin:0;color:#2d445a;">For queries, contact: {from_email}</p>
-                      <p style="margin:14px 0 0;color:#2d445a;">Best regards,<br>{request.user.get_full_name() or request.user.username}</p>
+                      <p style="margin:0;color:#2d445a;">For queries, contact: {escape(from_email)}</p>
+                      <p style="margin:14px 0 0;color:#2d445a;">Best regards,<br>{escape(sender_display)}</p>
                     </div>
                   </div>
                 </div>
@@ -1187,25 +1233,57 @@ def emp_job_applications(request):
     return render(request, 'emp_job_applications.html', context)
 
 
-@login_required
+def _parse_job_form_data(request):
+    """Validate and normalize job create/update fields."""
+    job_title = (request.POST.get('job_title') or '').strip()[:300]
+    description = (request.POST.get('job_description') or '').strip()
+    company_name = (request.POST.get('company_name') or '').strip()[:300]
+    location = (request.POST.get('job_location') or '').strip()[:300]
+    job_type = (request.POST.get('workplace_type') or '').strip()
+    salary = (request.POST.get('salary') or '').strip()[:30]
+    tags = (request.POST.get('tags') or '').strip()[:40]
+    last_date_raw = (request.POST.get('last_date') or '').strip()
+    url_raw = (request.POST.get('job_url') or '').strip()
+
+    if not job_title or not description or not last_date_raw:
+        raise ValueError('Job title, description, and deadline are required.')
+    valid_job_types = {choice[0] for choice in JOB_TYPE}
+    if job_type not in valid_job_types:
+        raise ValueError('Invalid workplace/job type selected.')
+    try:
+        parsed_last_date = date.fromisoformat(last_date_raw)
+    except ValueError as exc:
+        raise ValueError('Invalid last date format (expected YYYY-MM-DD).') from exc
+
+    safe_url = validate_safe_url(url_raw)
+    logo_file = validate_image_upload(request.FILES.get('file'))
+
+    return {
+        'job_title': job_title,
+        'description': description,
+        'company_name': company_name,
+        'location': location,
+        'job_type': job_type,
+        'salary': salary,
+        'tags': tags,
+        'last_date': parsed_last_date,
+        'url': safe_url or None,
+        'file_upload': logo_file,
+        'is_published': request.POST.get('is_published') == 'true',
+        'is_closed': request.POST.get('is_closed') == 'true',
+    }
+
+
+@employer_required
 def post_job(request):
     if request.method == 'POST':
-        pj = Job.objects.create(
-            user=request.user,
-            job_title=request.POST['job_title'],
-            description=request.POST['job_description'],
-            company_name=request.POST['company_name'],
-            location=request.POST['job_location'],
-            job_type=request.POST['workplace_type'],
-            salary=request.POST['salary'],
-            tags=request.POST['tags'],
-            last_date=request.POST['last_date'],
-            url=request.POST['job_url'],
-            file_upload=request.FILES.get('file', None),
-            is_published=request.POST.get('is_published') == 'true',
-            is_closed=request.POST.get('is_closed') == 'true',
-        )
+        try:
+            payload = _parse_job_form_data(request)
+        except ValueError as exc:
+            messages.error(request, str(exc))
+            return redirect('/dashboard2/emp_post_job/')
 
+        pj = Job.objects.create(user=request.user, **payload)
         if pj:
             messages.success(request, 'Job posted successfully!')
         return redirect('/dashboard2/emp_my_job_grid/')
@@ -1213,7 +1291,7 @@ def post_job(request):
     return render(request, 'emp_post_job.html')
 
 
-@login_required
+@employer_required
 def my_job_grid(request):
     jobs_list = Job.objects.filter(user=request.user).order_by('-created_at')
     for job in jobs_list:
@@ -1233,7 +1311,7 @@ def my_job_grid(request):
     return render(request, 'emp_my_job_grid.html', context)
 
 
-@login_required
+@employer_required
 def delete_job(request, job_id):
     job = get_object_or_404(Job, id=job_id, user=request.user)
 
@@ -1246,27 +1324,24 @@ def delete_job(request, job_id):
     return render(request, 'emp_delete_job_confirm.html', context)
 
 
-@login_required
+@employer_required
 def emp_update_job(request, job_id):
     pj = get_object_or_404(Job, id=job_id, user=request.user)
     if request.method == 'POST':
-        pj.job_title = request.POST['job_title']
-        pj.description = request.POST['job_description']
-        pj.company_name = request.POST['company_name']
-        pj.location = request.POST['job_location']
-        pj.job_type = request.POST['workplace_type']
-        pj.salary = request.POST['salary']
-        pj.tags = request.POST['tags']
-        pj.last_date = request.POST['last_date']
-        pj.url = request.POST['job_url']
-        pj.is_published = request.POST.get('is_published') == 'true'
-        pj.is_closed = request.POST.get('is_closed') == 'true'
+        try:
+            payload = _parse_job_form_data(request)
+        except ValueError as exc:
+            messages.error(request, str(exc))
+            return redirect(f'/dashboard2/edit_job/{job_id}/')
 
-        file_upload = request.FILES.get('file')
+        file_upload = payload.pop('file_upload')
+        for field, value in payload.items():
+            setattr(pj, field, value)
         if file_upload:
             pj.file_upload = file_upload
 
         pj.save()
+        messages.success(request, 'Job updated successfully!')
         return redirect('/dashboard2/emp_my_job_grid/')
 
     return render(request, 'emp_update_job.html', {'job': pj, 'job_types': JOB_TYPE})

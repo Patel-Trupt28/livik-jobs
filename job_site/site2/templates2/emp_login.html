@@ -77,7 +77,9 @@
                                     <p class="m-b0 text-muted small">No account? <a href="/account/emp_register/">Create one</a></p>
                                     <div class="text-end">
                                         <a data-bs-toggle="tab" href="#forgot-password" class="forget-pass d-block"><i class="fa fa-unlock-alt"></i> Forgot Password</a>
+                                        {% if request.user.is_staff %}
                                         <a href="/account/smtp_settings/" class="small text-muted">SMTP Settings</a>
+                                        {% endif %}
                                     </div>
                                 </div>
                                 <div class="m-t20">

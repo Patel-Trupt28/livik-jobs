@@ -23,6 +23,7 @@
 	{% load static %}
 
 	<meta charset="utf-8">
+	<meta name="csrf-token" content="{{ csrf_token }}">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="author" content="DexignZone">
 	<meta name="robots" content="">
@@ -455,9 +456,14 @@
 			const typing = messages.lastChild;
 
 			try {
+				const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+				const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
 				const res = await fetch('/chat/', {
 					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
+					headers: {
+						'Content-Type': 'application/json',
+						...(csrfToken ? { 'X-CSRFToken': csrfToken } : {})
+					},
 					body: JSON.stringify({
 						messages: history.slice(-8),
 						use_ollama: !!useOllama && useOllama.checked

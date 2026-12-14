@@ -14,9 +14,8 @@ urlpatterns = [
     path('gmail/connect/', views.gmail_oauth_connect, name='gmail_oauth_connect'),
     path('gmail/callback/', views.gmail_oauth_callback, name='gmail_oauth_callback'),
     path('gmail/disconnect/', views.gmail_oauth_disconnect, name='gmail_oauth_disconnect'),
-    path('emp_upadte_job/', views.emp_update_job, name='emp_update_job'),
+    path('emp_upadte_job/<int:job_id>/', views.emp_update_job, name='emp_update_job'),
     path('emp_job_applications/', views.emp_job_applications, name='emp_job_applications'),
-    # ADD THESE (missing earlier)
     path('edit_job/<int:job_id>/', views.emp_update_job, name='edit_job'),
     path('delete_job/<int:job_id>/', views.delete_job, name='delete_job'),
 ]
