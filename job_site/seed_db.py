@@ -10,20 +10,26 @@ from account.models import UserSettings
 
 
 def seed():
-    """Ensure only the default admin superuser exists without sample dataset rows."""
+    """Ensure a superuser exists when ADMIN_USERNAME and ADMIN_PASSWORD env vars are supplied."""
+    username = (os.getenv('ADMIN_USERNAME') or '').strip()
+    password = os.getenv('ADMIN_PASSWORD') or ''
+    if not username or not password:
+        return
+
+    email = (os.getenv('ADMIN_EMAIL') or f'{username}@livikjobs.com').strip()
     admin_user, _ = User.objects.get_or_create(
-        username='admin',
-        defaults={'email': 'admin@livikjobs.com'},
+        username=username,
+        defaults={'email': email},
     )
     admin_user.first_name = 'Admin'
     admin_user.last_name = 'Livik'
-    admin_user.email = 'admin@livikjobs.com'
+    admin_user.email = email
     admin_user.is_staff = True
     admin_user.is_superuser = True
-    admin_user.set_password('12345')
+    admin_user.set_password(password)
     admin_user.save()
     UserSettings.objects.get_or_create(user=admin_user)
-    print("  [+] Admin superuser verified: admin / 12345 (no sample data seeded)")
+    print(f"  [+] Admin superuser verified from environment: {username}")
 
 
 if __name__ == '__main__':

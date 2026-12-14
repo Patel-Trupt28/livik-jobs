@@ -29,7 +29,7 @@ def _bootstrap():
         
         need_init = False
         try:
-            if not User.objects.filter(username='admin').exists():
+            if not User.objects.filter(is_superuser=True).exists():
                 need_init = True
         except Exception:
             need_init = True
